@@ -603,6 +603,8 @@ function renderHistorial(){
    escritura, 1 año). Se sincroniza al abrir, al volver a la app, al recuperar señal y ~1,5 s
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
+// Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
+const VERSION = '9';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
@@ -769,7 +771,7 @@ function htmlSinc(){
   const vence = v ? `La llave vence ${SINC.vence ? 'el' : 'aprox. el'} ${new Intl.DateTimeFormat('es-PE', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }).format(v).replace('.', '')}` : '';
   return `<section class="card sinc">
       <div class="sinc-cab"><b>Sincronización</b><span class="estado ${e.cls}">${esc(e.txt)}</span></div>
-      <p>Repo privado rutina-datos${vence ? ' · ' + vence + (n !== null && n <= AVISO_DIAS ? ' <strong>(renuévala)</strong>' : '') : ''}</p>
+      <p>Repo privado rutina-datos · versión ${VERSION}${vence ? ' · ' + vence + (n !== null && n <= AVISO_DIAS ? ' <strong>(renuévala)</strong>' : '') : ''}</p>
       <div class="pills"><button class="pill negro" data-accion="sinc-ahora">Sincronizar</button><button class="pill" data-accion="sinc-conectar">Cambiar llave</button><button class="pill" data-accion="sinc-quitar">Quitar</button></div></section>`;
 }
 function pintarSinc(){
@@ -877,7 +879,20 @@ async function iniciar(){
   sincronizar();
 }
 iniciar();
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Versión nueva publicada: el service worker nuevo toma el control y la página se recarga sola
+// (en iPhone la app queda en memoria y si no seguiría con la versión vieja). La sesión en curso
+// está en localStorage, así que no se pierde. Al volver a la app se busca si hay versión nueva.
+if ('serviceWorker' in navigator) {
+  const habiaControl = !!navigator.serviceWorker.controller;
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaControl || recargando) return;
+    recargando = true; location.reload();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {}));
+}
 </script>
 </body>
 </html>
