@@ -1,7 +1,7 @@
 // sw.js — permite abrir el sitio sin señal en el gimnasio.
 // Archivos propios: primero la red (para ver siempre la versión nueva) y, si no hay señal, la copia guardada.
 // Fuentes de Google: primero la copia guardada (no cambian).
-const CACHE = 'rutina-v6';
+const CACHE = 'rutina-v7';
 const BASE = ['./', 'index.html', 'data/rutina.json', 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
 
 self.addEventListener('install', e => {

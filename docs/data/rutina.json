@@ -69,8 +69,8 @@
           "ejercicios": [
             { "id": "plancha-frontal", "nombre": "Plancha frontal", "series": ["1 min", "1 min", "1 min"] },
             { "id": "plancha-lateral", "nombre": "Plancha lateral", "series": ["1 min", "1 min", "1 min"], "por_lado": true },
-            { "id": "dead-bug", "nombre": "Dead bug", "series": ["10", "10", "10"], "por_lado": true },
-            { "id": "bird-dog", "nombre": "Bird dog", "series": ["10", "10", "10"], "por_lado": true }
+            { "id": "dead-bug", "nombre": "Dead bug", "series": ["10", "10", "10"], "por_lado": true, "peso": { "valor": 2, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "bird-dog", "nombre": "Bird dog", "series": ["10", "10", "10"], "por_lado": true, "peso": { "valor": 2, "unidad": "kg" }, "tipo": "x mano" }
           ]
         },
         {
@@ -83,7 +83,7 @@
           ]
         }
       ],
-      "estiramientos": ["Flexión de tronco con piernas abiertas", "Glúteo de pie (figura 4)", "Aductores en zancada lateral"]
+      "estiramientos": ["Flexión de tronco con piernas abiertas", "Glúteo de pie", "Aductores en zancada lateral"]
     }
   ]
 }
