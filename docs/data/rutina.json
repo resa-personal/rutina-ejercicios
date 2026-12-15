@@ -1,0 +1,89 @@
+{
+  "actualizado": "2026-12-15T00:00:00-05:00",
+  "estiramientos_seg": { "inicio": 20, "final": 45 },
+  "dias": [
+    {
+      "id": 1,
+      "corto": "Empuje",
+      "nombre": "Empuje y hombro",
+      "bloques": [
+        {
+          "titulo": "Ejercicios",
+          "ejercicios": [
+            { "id": "rotacion-externa", "nombre": "Rotación externa de hombro", "detalle": "Mancuerna, en pared", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "un brazo a la vez" },
+            { "id": "press-militar", "nombre": "Press militar de hombros", "detalle": "Dos manos a la vez", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "elevacion-lateral", "nombre": "Elevación lateral", "series": ["12", "12", "12"], "peso": { "valor": 5, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "apertura-horizontal", "nombre": "Apertura horizontal de pie", "series": ["12", "12", "12"], "peso": { "valor": 3, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "press-pecho", "nombre": "Press de pecho", "series": ["12", "12", "12"], "peso": { "valor": 9, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "flexiones-inclinadas", "nombre": "Flexiones inclinadas", "detalle": "Manos en banco", "series": ["12", "12", "12"], "carga": "Peso corporal" },
+            { "id": "copa", "nombre": "Copa", "detalle": "Extensión de tríceps sobre la cabeza", "series": ["12", "12", "12"], "peso": { "valor": 8, "unidad": "kg" }, "tipo": "total" }
+          ]
+        }
+      ],
+      "estiramientos": ["Tríceps sobre la cabeza", "Pectoral en pared, brazo extendido", "Pectoral en pared, codo a 90°", "Trapecio superior"]
+    },
+    {
+      "id": 2,
+      "corto": "Pierna A",
+      "nombre": "Pierna A: cuádriceps y glúteo",
+      "bloques": [
+        {
+          "titulo": "Ejercicios",
+          "ejercicios": [
+            { "id": "sentadilla-goblet", "nombre": "Sentadilla goblet", "detalle": "Una mancuerna", "series": ["12", "12", "12"], "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
+            { "id": "zancadas", "nombre": "Zancadas", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "extension-rodilla", "nombre": "Extensión de rodilla", "detalle": "Máquina", "series": ["12", "12", "12"], "peso": { "valor": 30, "unidad": "lb" }, "tipo": "máquina" },
+            { "id": "hip-thrust", "nombre": "Hip thrust a una pierna", "detalle": "Saco búlgaro", "series": ["12", "12", "12"], "por_lado": true, "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
+            { "id": "elevacion-talones", "nombre": "Elevación de talones", "series": ["35", "40", "45"], "carga": "Sin peso" }
+          ]
+        }
+      ],
+      "estiramientos": ["Cuádriceps de pie", "Flexión de tronco de pie", "Pantorrilla con punta elevada", "Banda iliotibial / cadena lateral"]
+    },
+    {
+      "id": 3,
+      "corto": "Tirón",
+      "nombre": "Tirón y brazo",
+      "bloques": [
+        {
+          "titulo": "Ejercicios",
+          "ejercicios": [
+            { "id": "remo", "nombre": "Remo inclinado con mancuernas", "series": ["12", "12", "12"], "peso": { "valor": 9, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "pajaro", "nombre": "Aperturas posteriores (pájaro)", "detalle": "Inclinado", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "jalon", "nombre": "Jalón al pecho", "detalle": "Agarre pronado cerrado/abierto, alternar cada semana", "series": ["12", "12", "12"], "peso": { "valor": 32, "unidad": "kg" }, "tipo": "máquina" },
+            { "id": "curl-biceps", "nombre": "Curl de bíceps con mancuerna", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "curl-martillo", "nombre": "Curl martillo isométrico", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "curl-zottman", "nombre": "Curl Zottman", "series": ["12", "12", "12"], "peso": { "valor": 6, "unidad": "kg" }, "tipo": "x mano" }
+          ]
+        }
+      ],
+      "estiramientos": ["Deltoides posterior cruzado", "Deltoides posterior, versión baja", "Extensores del antebrazo", "Flexores del antebrazo"]
+    },
+    {
+      "id": 4,
+      "corto": "Pierna B",
+      "nombre": "Pierna B, core y cadena posterior",
+      "bloques": [
+        {
+          "titulo": "Core y estabilidad",
+          "ejercicios": [
+            { "id": "plancha-frontal", "nombre": "Plancha frontal", "series": ["1 min", "1 min", "1 min"] },
+            { "id": "plancha-lateral", "nombre": "Plancha lateral", "series": ["1 min", "1 min", "1 min"], "por_lado": true },
+            { "id": "dead-bug", "nombre": "Dead bug", "series": ["10", "10", "10"], "por_lado": true },
+            { "id": "bird-dog", "nombre": "Bird dog", "series": ["10", "10", "10"], "por_lado": true }
+          ]
+        },
+        {
+          "titulo": "Cadena posterior y glúteo",
+          "ejercicios": [
+            { "id": "peso-muerto", "nombre": "Peso muerto con mancuernas", "series": ["12", "12", "12"], "peso": { "valor": 9, "unidad": "kg" }, "tipo": "x mano", "cuidado": true },
+            { "id": "banda-lateral", "nombre": "Elevación lateral de pierna con banda", "detalle": "De pie", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" },
+            { "id": "banda-atras", "nombre": "Elevación de pierna hacia atrás con banda", "detalle": "De pie", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" },
+            { "id": "patada-banda", "nombre": "Patada en cuatro apoyos con banda", "detalle": "Pierna flexionada", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" }
+          ]
+        }
+      ],
+      "estiramientos": ["Flexión de tronco con piernas abiertas", "Glúteo de pie (figura 4)", "Aductores en zancada lateral"]
+    }
+  ]
+}
