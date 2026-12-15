@@ -678,7 +678,8 @@ async function sincronizar(aMano){
   sincronizando = true; ultimoIntento = Date.now();
   try {
     for (let intento = 0; ; intento++) {
-      const r = await gh('/contents/' + ARCHIVO);
+      // "t" evita que alguna caché intermedia (p. ej. Safari en iPhone) devuelva una copia vieja.
+      const r = await gh('/contents/' + ARCHIVO + '?t=' + Date.now());
       let remoto = {}, sha = null;
       if (r.status === 200) { const j = await r.json(); sha = j.sha; remoto = JSON.parse(deB64(j.content || '') || '{}'); }
       const unido = fusionar(datosLocales(), remoto);
@@ -845,10 +846,15 @@ document.addEventListener('click', e => {
 });
 $('#in-llave').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); conectar(); } });
 addEventListener('online', () => sincronizar());
-document.addEventListener('visibilitychange', () => {
-  // Al volver a la pestaña o a la app, traer lo que se haya registrado en el otro dispositivo.
-  if (document.visibilityState === 'visible' && Date.now() - ultimoIntento > 20000) sincronizar();
-});
+// Traer lo registrado en el otro dispositivo: al volver a la pestaña o a la app (en iPhone a veces solo
+// llega "pageshow" o "focus") y, mientras el sitio está en pantalla, cada ~30 s.
+function sincSiToca(espera){
+  if (document.visibilityState === 'visible' && Date.now() - ultimoIntento > espera) sincronizar();
+}
+document.addEventListener('visibilitychange', () => sincSiToca(3000));
+addEventListener('pageshow', () => sincSiToca(3000));
+addEventListener('focus', () => sincSiToca(3000));
+setInterval(() => sincSiToca(30000), 10000);
 $('#hoja').addEventListener('close', cerrarHoja);
 $('#hoja').addEventListener('click', e => { if (e.target === $('#hoja')) $('#hoja').close(); });
 for (const u of ['kg', 'lb']) {
