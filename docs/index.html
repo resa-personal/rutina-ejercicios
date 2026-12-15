@@ -201,6 +201,32 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
 .conf .no{background:var(--inner)}
 .conf .si{background:var(--ink);color:var(--bg)}
 
+/* ---------- sincronización ---------- */
+.aviso-cont:empty{display:none}
+.aviso{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px 14px 18px;text-align:left;font-size:14px;line-height:1.3}
+.aviso i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.aviso span{flex:1}
+.aviso b{flex:none;font-weight:500;font-size:13px;color:var(--soft)}
+.sinc{padding:16px 14px 14px 18px}
+.sinc-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sinc-cab b{font-size:17px;font-weight:500;letter-spacing:-.02em}
+.estado{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);text-align:right}
+.estado::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--faint);box-sizing:border-box}
+.estado.ok::before{background:var(--ink);border-color:var(--ink)}
+.estado.err{color:var(--red)}
+.estado.err::before{background:var(--red);border-color:var(--red)}
+.sinc p{margin:8px 0 12px;font-size:13px;color:var(--soft)}
+.sinc p strong{color:var(--red);font-weight:500}
+.sinc .pills{flex-wrap:wrap}
+.sinc-dlg .e{padding:0 14px;font-size:13px;color:var(--soft);margin:0}
+.sinc-dlg h3{padding:0 14px;margin-top:4px;font-size:24px;line-height:1.08;font-weight:450;letter-spacing:-.03em}
+.sinc-dlg .tp{padding:0 14px;margin:6px 0 14px;font-size:13px;line-height:1.35;color:var(--soft)}
+.campo{display:block}
+.campo input{width:100%;height:56px;border:0;border-radius:var(--ri);background:var(--inner);color:var(--ink);font:inherit;font-size:16px;padding:0 16px;outline:none}
+.campo input:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sinc-dlg .msg{padding:0 14px;min-height:1.35em;margin:8px 0 12px;font-size:13px;color:var(--soft)}
+.sinc-dlg .msg.err{color:var(--red)}
+
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:500;font-size:14px;transition:all .25s;pointer-events:none;z-index:20;white-space:nowrap}
 .toast.ver{opacity:1;transform:translate(-50%,0)}
 .cargando{padding:60px 18px;text-align:center;color:var(--soft)}
@@ -260,6 +286,17 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
   </form>
 </dialog>
 
+<dialog class="conf sinc-dlg" id="sinc-dlg">
+  <form method="dialog">
+    <p class="e">Sincronización</p>
+    <h3>Pega tu llave de GitHub</h3>
+    <p class="tp">Solo da acceso a tu repo privado rutina-datos. Se guarda en este navegador; en el otro dispositivo se pega otra vez.</p>
+    <label class="campo"><input id="in-llave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Llave de GitHub"></label>
+    <p class="msg" id="sinc-msg" aria-live="polite"></p>
+    <div class="fila"><button class="no" value="no">Cancelar</button><button class="si" type="button" id="sinc-guardar">Conectar</button></div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -267,8 +304,10 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
 /* =====================================================================
    Rutina — registro de la rutina de 4 días.
    La rutina base vive en data/rutina.json (en el repo). Lo que René
-   registra (series, sesiones, pesos editados) vive en el localStorage de
-   cada navegador: no se sincroniza entre celular y PC.
+   registra (sesiones, pesos editados) vive en el localStorage de cada
+   navegador y, si René pegó su llave, se sincroniza con registro.json del
+   repo privado resa-personal/rutina-datos (ver "sincronización").
+   La sesión en curso (series marcadas) no se sincroniza.
    Regla de pesos: gana la edición más reciente. Un peso editado en el
    sitio gana sobre el del JSON, salvo que el JSON se actualice después
    (campo "desde" del peso o "actualizado" de la rutina).
@@ -281,11 +320,14 @@ const TZ = 'America/Lima';
 let R = null;              // rutina (JSON)
 let S = cargar();          // estado local
 let diaVista = 1;
+let diaElegido = false;    // René tocó otro día: una sincronización no se lo cambia
 let vista = 'hoy';
 const $ = s => document.querySelector(s);
 
 /* ---------- estado ---------- */
-function vacio(){ return { pesos: {}, cambios: [], sesiones: [], actual: null }; }
+// borradas: {idSesión: fecha} para que una sesión borrada no reviva al juntar con otro dispositivo.
+// pendiente: hay cambios locales que todavía no se subieron al repo privado.
+function vacio(){ return { pesos: {}, cambios: [], sesiones: [], borradas: {}, actual: null, pendiente: false }; }
 function cargar(){
   try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s && typeof s === 'object') return Object.assign(vacio(), s); } catch (e) {}
   return vacio();
@@ -366,7 +408,8 @@ function renderLadoHoy(){
       </div>
       <div class="dial" id="dial">${dial(hechas, total, 'series')}</div>
     </section>
-    <nav class="card dias" aria-label="Días">${chips}</nav>`;
+    <nav class="card dias" aria-label="Días">${chips}</nav>
+    <div id="aviso" class="aviso-cont">${htmlAvisoHoy()}</div>`;
 }
 function renderLadoHistorial(){
   const n = S.sesiones.length, semana = lunesDe(Date.now());
@@ -379,7 +422,8 @@ function renderLadoHistorial(){
         <p class="ultima">${enSemana} de 4 esta semana</p>
       </div>
       <div class="dial">${dial(Math.min(enSemana, 4), 4, 'semana')}</div>
-    </section>`;
+    </section>
+    ${htmlSinc()}`;
 }
 
 /* ---------- vista Hoy ---------- */
@@ -472,8 +516,9 @@ async function terminar(){
   S.sesiones.push({ id: Date.now().toString(36), dia: a.dia, inicio: a.inicio, fin: new Date().toISOString(), ejercicios,
     estir: Object.values(a.estir).filter(Boolean).length });
   S.actual = null; guardar();
-  diaVista = siguienteDia();
+  diaVista = siguienteDia(); diaElegido = false;
   renderHoy(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Sesión guardada');
+  marcarCambio();
 }
 async function descartar(){
   if (!S.actual) return;
@@ -513,9 +558,10 @@ function pasoPeso(u, dir){
 function cerrarHoja(){
   if (!hojaId) return;
   const ahora = pesoActual(buscarEj(hojaId).e);
-  if (ahora.valor !== hojaInicial.valor || ahora.unidad !== hojaInicial.unidad)
-    S.cambios.push({ fecha: new Date().toISOString(), id: hojaId, de: hojaInicial, a: ahora });
+  const cambio = ahora.valor !== hojaInicial.valor || ahora.unidad !== hojaInicial.unidad;
+  if (cambio) S.cambios.push({ fecha: new Date().toISOString(), id: hojaId, de: hojaInicial, a: ahora });
   guardar(); hojaId = null;
+  if (cambio) marcarCambio();
 }
 
 /* ---------- historial ---------- */
@@ -548,7 +594,186 @@ function renderHistorial(){
   $('#principal').innerHTML = `
     <h2 class="sec-t">Sesiones</h2>${ses || '<div class="card vacio">Cuando termines tu primera sesión aparecerá aquí.</div>'}
     <h2 class="sec-t">Pesos actuales</h2>${pesos}
-    <p class="nota-local">Tus registros se guardan en este navegador.</p>`;
+    <p class="nota-local">${llave() ? 'Tus registros se guardan en este navegador y en tu repo privado.' : 'Tus registros se guardan en este navegador.'}</p>`;
+}
+
+/* ---------- sincronización con el repo privado ----------
+   registro.json en resa-personal/rutina-datos (privado), vía la API de GitHub con una llave
+   "fine-grained" que René crea y pega en cada dispositivo (solo ese repo, Contents: lectura y
+   escritura, 1 año). Se sincroniza al abrir, al volver a la app, al recuperar señal y ~1,5 s
+   después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
+   juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
+const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
+const API = 'https://api.github.com/repos/' + REPO;
+const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
+const DIAS_LLAVE = 366, AVISO_DIAS = 14;
+let SINC = cargarSinc();
+let sincronizando = false, otraVez = false, tSinc = null, ultimoIntento = 0;
+
+function cargarSinc(){
+  const base = { estado: 'ok', ultima: null, error: '', vence: null, pegada: null };
+  try { return Object.assign(base, JSON.parse(localStorage.getItem(CLAVE_SINC)) || {}); } catch (e) { return base; }
+}
+function guardarSinc(){ localStorage.setItem(CLAVE_SINC, JSON.stringify(SINC)); }
+function llave(){ try { return localStorage.getItem(CLAVE_LLAVE); } catch (e) { return null; } }
+const dispositivo = () => /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent) ? 'celular' : 'PC';
+
+// JSON con las claves ordenadas, para comparar contenidos sin importar el orden.
+const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.keys(v).sort().reduce((o, c) => (o[c] = v[c], o), {}) : v);
+const aB64 = t => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const deB64 = t => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+const datosLocales = () => ({ pesos: S.pesos, cambios: S.cambios, sesiones: S.sesiones, borradas: S.borradas || {} });
+function fusionar(a, b){
+  const borradas = { ...(a.borradas || {}), ...(b.borradas || {}) };
+  const pesos = { ...(a.pesos || {}) };
+  for (const [id, p] of Object.entries(b.pesos || {})) if (!pesos[id] || new Date(p.fecha) > new Date(pesos[id].fecha)) pesos[id] = p;
+  const cambios = new Map(), sesiones = new Map();
+  for (const c of [...(a.cambios || []), ...(b.cambios || [])]) cambios.set(c.id + '|' + c.fecha, c);
+  for (const s of [...(a.sesiones || []), ...(b.sesiones || [])]) if (!borradas[s.id]) sesiones.set(s.id, s);
+  const por = k => (x, y) => new Date(x[k]) - new Date(y[k]);
+  return { version: 1, pesos, cambios: [...cambios.values()].sort(por('fecha')), sesiones: [...sesiones.values()].sort(por('fin')), borradas };
+}
+function aplicar(u){
+  const antes = canon(datosLocales());
+  Object.assign(S, { pesos: u.pesos, cambios: u.cambios, sesiones: u.sesiones, borradas: u.borradas });
+  guardar();
+  if (canon(datosLocales()) !== antes && R) {
+    if (vista === 'historial') renderHistorial();
+    else { if (!diaElegido && !tieneProgreso(S.actual)) diaVista = siguienteDia(); renderHoy(); }
+  }
+}
+
+function fallo(tipo, mensaje){ const e = new Error(mensaje); e.tipo = tipo; return e; }
+async function gh(ruta, opciones = {}, clave = llave()){
+  let r;
+  try {
+    r = await fetch(API + ruta, { ...opciones, cache: 'no-store', headers: {
+      Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + clave,
+      ...(opciones.body ? { 'Content-Type': 'application/json' } : {}) } });
+  } catch (e) { throw fallo('red', 'Sin conexión'); }
+  // Si GitHub deja leer la fecha de vencimiento de la llave, se usa; si no, se estima con la fecha en que se pegó.
+  const v = r.headers.get('github-authentication-token-expiration');
+  const m = v && v.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ?(UTC|[+-]\d\d:?\d\d)?/);
+  if (m) { const z = !m[3] || m[3] === 'UTC' ? 'Z' : m[3].replace(/^([+-]\d\d)(\d\d)$/, '$1:$2'); const d = new Date(`${m[1]}T${m[2]}${z}`); if (!isNaN(d)) SINC.vence = d.toISOString(); }
+  if (r.ok || r.status === 404 && ruta.startsWith('/contents') && !opciones.method) return r;
+  if (r.status === 401) throw fallo('llave', 'La llave no es válida o ya venció.');
+  if (r.status === 403 && r.headers.get('x-ratelimit-remaining') === '0') throw fallo('red', 'GitHub pidió esperar un momento.');
+  if (r.status === 403 || r.status === 404) throw fallo('repo', 'La llave no tiene permiso sobre el repo rutina-datos.');
+  if (r.status === 409 || r.status === 422) throw fallo('choque', 'Otro dispositivo guardó al mismo tiempo.');
+  throw fallo('otro', `GitHub respondió ${r.status}.`);
+}
+
+function programarSinc(ms = 1500){ clearTimeout(tSinc); tSinc = setTimeout(() => sincronizar(), ms); }
+function marcarCambio(){
+  S.pendiente = true; guardar();
+  if (!llave()) return;
+  if (SINC.estado !== 'error') SINC.estado = 'pendiente';
+  guardarSinc(); pintarSinc(); programarSinc();
+}
+async function sincronizar(aMano){
+  if (!llave()) return;
+  if (sincronizando) { otraVez = true; return; }
+  sincronizando = true; ultimoIntento = Date.now();
+  try {
+    for (let intento = 0; ; intento++) {
+      const r = await gh('/contents/' + ARCHIVO);
+      let remoto = {}, sha = null;
+      if (r.status === 200) { const j = await r.json(); sha = j.sha; remoto = JSON.parse(deB64(j.content || '') || '{}'); }
+      const unido = fusionar(datosLocales(), remoto);
+      aplicar(unido);
+      if (canon(unido) !== canon(fusionar({}, remoto))) {
+        try {
+          await gh('/contents/' + ARCHIVO, { method: 'PUT', body: JSON.stringify({
+            message: `Registro desde ${dispositivo()}`, content: aB64(JSON.stringify(unido, null, 1)), ...(sha ? { sha } : {}) }) });
+        } catch (e) { if (e.tipo === 'choque' && intento < 3) continue; throw e; }
+      }
+      break;
+    }
+    S.pendiente = false; guardar();
+    Object.assign(SINC, { estado: 'ok', ultima: new Date().toISOString(), error: '' });
+    if (aMano) toast('Sincronizado');
+  } catch (e) {
+    if (e.tipo === 'red') Object.assign(SINC, { estado: S.pendiente ? 'pendiente' : 'sinred', error: '' });
+    else Object.assign(SINC, { estado: 'error', error: e.message });
+    if (aMano) toast(e.tipo === 'red' ? 'Sin conexión' : 'No se pudo sincronizar');
+  } finally {
+    sincronizando = false; guardarSinc(); pintarSinc();
+    if (otraVez) { otraVez = false; programarSinc(300); }
+  }
+}
+
+/* --- conectar / quitar la llave --- */
+function abrirSinc(){
+  $('#in-llave').value = ''; $('#sinc-msg').textContent = ''; $('#sinc-msg').className = 'msg';
+  $('#sinc-dlg').showModal();
+}
+async function conectar(){
+  const clave = $('#in-llave').value.trim(), msg = $('#sinc-msg');
+  const decir = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
+  if (!clave) return decir('Pega la llave primero.', true);
+  decir('Comprobando…');
+  try {
+    const repo = await (await gh('', {}, clave)).json();
+    if (!repo.private) return decir('Ese repo es público. Cámbialo a privado antes de conectar.', true);
+  } catch (e) { return decir(e.tipo === 'red' ? 'Sin conexión. Inténtalo con señal.' : e.message, true); }
+  localStorage.setItem(CLAVE_LLAVE, clave);
+  Object.assign(SINC, { estado: 'pendiente', ultima: null, error: '', pegada: new Date().toISOString() });
+  S.pendiente = true; guardar(); guardarSinc();
+  $('#sinc-dlg').close(); pintarSinc();
+  await sincronizar();
+  toast(SINC.estado === 'ok' ? 'Conectado y sincronizado' : 'Conectado');
+}
+async function quitarLlave(){
+  if (!(await confirmar('¿Quitas la llave de este navegador? Tus registros se quedan aquí y en tu repo privado.', 'Quitar llave'))) return;
+  localStorage.removeItem(CLAVE_LLAVE);
+  SINC = { estado: 'ok', ultima: null, error: '', vence: null, pegada: null }; guardarSinc();
+  pintarSinc(); if (vista === 'historial') renderHistorial();
+}
+
+/* --- cómo se muestra --- */
+function venceLlave(){
+  if (SINC.vence) return new Date(SINC.vence);
+  return SINC.pegada ? new Date(new Date(SINC.pegada).getTime() + DIAS_LLAVE * 864e5) : null;
+}
+const diasPara = d => Math.ceil((d - Date.now()) / 864e5);
+function estadoSinc(){
+  if (!llave()) return null;
+  if (SINC.estado === 'error') return { cls: 'err', txt: SINC.error || 'No se pudo sincronizar' };
+  if (SINC.estado === 'pendiente') return { cls: 'pend', txt: 'Cambios por subir' };
+  if (SINC.estado === 'sinred') return { cls: 'pend', txt: 'Sin conexión' };
+  if (!SINC.ultima) return { cls: 'pend', txt: 'Conectando…' };
+  const u = new Date(SINC.ultima), hoy = lunesDe(u) === lunesDe(Date.now()) && fechaCorta(u) === fechaCorta(Date.now());
+  const hora = new Intl.DateTimeFormat('es-PE', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(u);
+  return { cls: 'ok', txt: `Sincronizado ${hoy ? hora : fechaCorta(u)}` };
+}
+function htmlAvisoHoy(){
+  // En "Hoy" solo se avisa lo que pide acción de René: un error o la llave por vencer.
+  if (!llave()) return '';
+  const v = venceLlave(), n = v ? diasPara(v) : null;
+  let txt = '';
+  if (SINC.estado === 'error') txt = SINC.error;
+  else if (n !== null && n <= AVISO_DIAS) txt = n <= 0 ? 'Tu llave de GitHub venció. Crea otra.' : `Tu llave de GitHub vence en ${n} ${n === 1 ? 'día' : 'días'}.`;
+  return txt ? `<button class="card aviso" data-vista="historial"><i></i><span>${esc(txt)}</span><b>Ver</b></button>` : '';
+}
+function htmlSinc(){
+  const e = estadoSinc();
+  if (!e) return `<section class="card sinc">
+      <div class="sinc-cab"><b>Sincronización</b><span class="estado">Solo este navegador</span></div>
+      <p>Conéctalo a tu repo privado para ver lo mismo en el celular y en la PC.</p>
+      <div class="pills"><button class="pill negro" data-accion="sinc-conectar">Conectar</button></div></section>`;
+  const v = venceLlave(), n = v ? diasPara(v) : null;
+  const vence = v ? `La llave vence ${SINC.vence ? 'el' : 'aprox. el'} ${new Intl.DateTimeFormat('es-PE', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }).format(v).replace('.', '')}` : '';
+  return `<section class="card sinc">
+      <div class="sinc-cab"><b>Sincronización</b><span class="estado ${e.cls}">${esc(e.txt)}</span></div>
+      <p>Repo privado rutina-datos${vence ? ' · ' + vence + (n !== null && n <= AVISO_DIAS ? ' <strong>(renuévala)</strong>' : '') : ''}</p>
+      <div class="pills"><button class="pill negro" data-accion="sinc-ahora">Sincronizar</button><button class="pill" data-accion="sinc-conectar">Cambiar llave</button><button class="pill" data-accion="sinc-quitar">Quitar</button></div></section>`;
+}
+function pintarSinc(){
+  if (!R) return;
+  if (vista === 'historial') renderLadoHistorial();
+  else { const a = $('#aviso'); if (a) a.innerHTML = htmlAvisoHoy(); }
 }
 
 /* ---------- utilidades ---------- */
@@ -565,7 +790,8 @@ function confirmar(texto, si){
 function verVista(v){
   vista = v;
   document.querySelectorAll('[data-vista]').forEach(b => b.classList.toggle('on', b.dataset.vista === v));
-  if (v === 'historial') renderHistorial(); else renderHoy();
+  if (v === 'historial') renderHistorial();
+  else { if (!diaElegido && !tieneProgreso(S.actual)) diaVista = siguienteDia(); renderHoy(); }
   pintarProgreso(); window.scrollTo(0, 0);
 }
 
@@ -595,7 +821,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'tema') return cambiarTema();
   if (t.dataset.vista) return verVista(t.dataset.vista);
-  if (t.dataset.dia) { diaVista = +t.dataset.dia; renderHoy(); return; }
+  if (t.dataset.dia) { diaVista = +t.dataset.dia; diaElegido = true; renderHoy(); return; }
   if (t.dataset.ej) return tocarSerie(t.dataset.ej, +t.dataset.i);
   if (t.dataset.est) return tocarEstir(t.dataset.est);
   if (t.dataset.peso) return abrirHoja(t.dataset.peso);
@@ -604,9 +830,23 @@ document.addEventListener('click', e => {
   if (t.dataset.accion === 'descartar') return descartar();
   if (t.dataset.borrar) {
     confirmar('¿Borras esta sesión del historial?', 'Borrar').then(ok => {
-      if (!ok) return; S.sesiones = S.sesiones.filter(s => s.id !== t.dataset.borrar); guardar(); renderHistorial();
+      if (!ok) return;
+      S.sesiones = S.sesiones.filter(s => s.id !== t.dataset.borrar);
+      S.borradas[t.dataset.borrar] = new Date().toISOString();
+      guardar(); renderHistorial(); marcarCambio();
     });
+    return;
   }
+  if (t.dataset.accion === 'sinc-conectar') return abrirSinc();
+  if (t.dataset.accion === 'sinc-ahora') { SINC.estado = S.pendiente ? 'pendiente' : SINC.estado; return sincronizar(true); }
+  if (t.dataset.accion === 'sinc-quitar') return quitarLlave();
+  if (t.id === 'sinc-guardar') return conectar();
+});
+$('#in-llave').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); conectar(); } });
+addEventListener('online', () => sincronizar());
+document.addEventListener('visibilitychange', () => {
+  // Al volver a la pestaña o a la app, traer lo que se haya registrado en el otro dispositivo.
+  if (document.visibilityState === 'visible' && Date.now() - ultimoIntento > 20000) sincronizar();
 });
 $('#hoja').addEventListener('close', cerrarHoja);
 $('#hoja').addEventListener('click', e => { if (e.target === $('#hoja')) $('#hoja').close(); });
@@ -627,6 +867,7 @@ async function iniciar(){
   diaVista = tieneProgreso(S.actual) ? S.actual.dia : siguienteDia();
   renderHoy();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  sincronizar();
 }
 iniciar();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
