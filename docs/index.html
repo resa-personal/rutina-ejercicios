@@ -683,7 +683,8 @@ async function sincronizar(aMano){
       if (r.status === 200) { const j = await r.json(); sha = j.sha; remoto = JSON.parse(deB64(j.content || '') || '{}'); }
       const unido = fusionar(datosLocales(), remoto);
       aplicar(unido);
-      if (canon(unido) !== canon(fusionar({}, remoto))) {
+      // Si registro.json aún no existe se crea igual: así se comprueba al conectar que la llave puede escribir.
+      if (!sha || canon(unido) !== canon(fusionar({}, remoto))) {
         try {
           await gh('/contents/' + ARCHIVO, { method: 'PUT', body: JSON.stringify({
             message: `Registro desde ${dispositivo()}`, content: aB64(JSON.stringify(unido, null, 1)), ...(sha ? { sha } : {}) }) });
