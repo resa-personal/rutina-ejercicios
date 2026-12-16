@@ -142,11 +142,16 @@ h1,h2,h3,h4,p{margin:0}
 .peso:active{transform:scale(.97)}
 .carga{flex:none;font-size:12px;color:var(--soft);background:var(--inner);border-radius:999px;padding:6px 11px;white-space:nowrap}
 .series{display:flex;gap:4px;margin-top:14px;align-items:center}
-.serie{flex:1;height:50px;border-radius:var(--ri);background:var(--inner);font-size:18px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .12s,color .12s}
+.serie{flex:1;min-width:0;height:50px;border-radius:var(--ri);background:var(--inner);font-size:18px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .12s,color .12s}
 .serie.largo{font-size:15px}
 .serie.on{background:var(--ink);color:var(--bg)}
-.serie.on::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.lado-t{flex:none;width:40px;font-size:11px;line-height:1.15;color:var(--soft);text-align:center}
+.serie .v{display:inline-flex;align-items:center;gap:7px}
+/* "por lado" va dentro del botón, debajo del número */
+.serie .pl{font-size:10px;font-weight:450;letter-spacing:0;color:var(--soft)}
+.serie.on .pl{color:inherit;opacity:.65}
+/* Serie con tiempo en marcha: negra, sin ✓, con el cronómetro adentro */
+.serie.corre .v::before{display:none}
+.serie.on .v::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 
 /* ---------- estiramientos ---------- */
 .estir{overflow:hidden}
@@ -448,11 +453,14 @@ function htmlPeso(e){
 function htmlEj(e, a){
   const h = (a && a.hechos[e.id]) || [];
   const hecho = e.series.every((_, i) => h[i]);
-  const series = e.series.map((s, i) =>
-    `<button class="serie${h[i] ? ' on' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i + 1}: ${esc(s)}">${esc(s)}</button>`).join('');
+  const series = e.series.map((s, i) => {
+    const t = enMarcha(e, i, a);
+    return `<button class="serie${h[i] ? ' on' : ''}${t !== null ? ' corre' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i + 1}: ${esc(s)}${e.por_lado ? ' por lado' : ''}">`
+      + `<span class="v">${t !== null ? reloj(t) : esc(s)}</span>${e.por_lado ? '<small class="pl">por lado</small>' : ''}</button>`;
+  }).join('');
   return `<article class="card ej${e.cuidado ? ' cuidado' : ''}${hecho ? ' hecho' : ''}" id="ej-${e.id}">
     <div class="ej-cab"><div class="ej-nom"><h3>${esc(e.nombre)}</h3>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ''}</div>${htmlPeso(e)}</div>
-    <div class="series">${series}${e.por_lado ? '<span class="lado-t">por lado</span>' : ''}</div>
+    <div class="series">${series}</div>
   </article>`;
 }
 function textoEstir(d, a, k){
@@ -480,7 +488,7 @@ function renderHoy(){
     ${bloques}
     <h2 class="sec-t">Al terminar</h2>
     ${htmlEstir(d, a, 'f')}`;
-  pintarProgreso();
+  pintarProgreso(); arrancarSeries();
 }
 function pintarProgreso(){
   if (vista !== 'hoy') { $('#acciones').classList.remove('ver'); return; }
@@ -509,9 +517,46 @@ async function tocarSerie(id, i){
   const a = await prepararSesion(); if (!a) return;
   const h = a.hechos[id] || (a.hechos[id] = []);
   h[i] = !h[i];
-  a.descanso = Date.now(); // cada toque a una serie reinicia el cronómetro de descanso
-  guardar(); vibrar(); repintarEj(id); pintarProgreso();
+  const ahora = Date.now(), dur = duracion(buscarEj(id).e.series[i]);
+  const t = a.tiempos || (a.tiempos = {}), ti = t[id] || (t[id] = []);
+  if (dur && h[i]) ti[i] = ahora; else delete ti[i];
+  // Cada toque reinicia el descanso; en una serie con tiempo, el descanso empieza cuando termina el tiempo.
+  a.descanso = dur && h[i] ? ahora + dur : ahora;
+  guardar(); vibrar(); repintarEj(id); pintarProgreso(); arrancarSeries();
 }
+
+/* ---------- series con tiempo (p. ej. plancha "1 min") ----------
+   Al tocarla se pone negra y cuenta adentro de 0:00 hasta su duración; al llegar vibra y queda con ✓.
+   Tocarla mientras corre la desmarca. Se calcula con la hora guardada en la sesión en curso. */
+function duracion(txt){
+  const m = /^(\d+(?:[.,]\d+)?)\s*(min|s|seg)\b/i.exec(String(txt).trim());
+  if (!m) return 0;
+  const v = parseFloat(m[1].replace(',', '.'));
+  return Math.round((m[2].toLowerCase() === 'min' ? v * 60 : v) * 1000);
+}
+// Milisegundos transcurridos si esa serie con tiempo está corriendo; si no, null.
+function enMarcha(e, i, a){
+  const dur = duracion(e.series[i]), ini = a && a.hechos[e.id] && a.hechos[e.id][i] && a.tiempos && a.tiempos[e.id] && a.tiempos[e.id][i];
+  if (!dur || !ini) return null;
+  const t = Date.now() - ini;
+  return t >= 0 && t < dur ? t : null;
+}
+const reloj = ms => { const seg = Math.floor(ms / 1000); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
+let seriesAnim = null;
+function pintarSeries(){
+  seriesAnim = null;
+  let alguna = false;
+  for (const b of document.querySelectorAll('.serie.corre')) {
+    const r = buscarEj(b.dataset.ej), t = r && enMarcha(r.e, +b.dataset.i, actualDe(diaVista));
+    if (t === null || !r) { if (navigator.vibrate) navigator.vibrate([90, 70, 90]); repintarEj(b.dataset.ej); continue; }
+    const txt = reloj(t), v = b.querySelector('.v');
+    if (v.textContent !== txt) v.textContent = txt;
+    alguna = true;
+  }
+  if (alguna && document.visibilityState === 'visible') seriesAnim = requestAnimationFrame(pintarSeries);
+}
+function arrancarSeries(){ if (seriesAnim) cancelAnimationFrame(seriesAnim); pintarSeries(); }
+document.addEventListener('visibilitychange', () => { if (R && document.visibilityState === 'visible' && vista === 'hoy') renderHoy(); });
 
 /* ---------- cronómetro de descanso ----------
    Cuenta desde el último toque a una serie, en segundos:centésimas (00:00 a 99:99, ahí se detiene).
@@ -637,7 +682,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '11';
+const VERSION = '12';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
