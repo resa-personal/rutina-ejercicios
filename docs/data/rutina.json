@@ -31,7 +31,7 @@
           "titulo": "Ejercicios",
           "ejercicios": [
             { "id": "sentadilla-goblet", "nombre": "Sentadilla goblet", "detalle": "Una mancuerna", "series": ["12", "12", "12"], "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
-            { "id": "zancadas", "nombre": "Zancadas", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "zancadas", "nombre": "Zancadas", "series": ["12", "12", "12"], "lados": 2, "peso": { "valor": 4, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "extension-rodilla", "nombre": "Extensión de rodilla", "detalle": "Máquina", "series": ["12", "12", "12"], "peso": { "valor": 30, "unidad": "lb" }, "tipo": "máquina" },
             { "id": "hip-thrust", "nombre": "Hip thrust a una pierna", "detalle": "Saco búlgaro", "series": ["12", "12", "12"], "lados": 2, "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
             { "id": "elevacion-talones", "nombre": "Elevación de talones", "series": ["35", "40", "45"], "carga": "Sin peso" }
@@ -51,9 +51,9 @@
             { "id": "remo", "nombre": "Remo inclinado con mancuernas", "series": ["12", "12", "12"], "peso": { "valor": 9, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "pajaro", "nombre": "Aperturas posteriores (pájaro)", "detalle": "Inclinado", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "jalon", "nombre": "Jalón al pecho", "detalle": "Agarre pronado cerrado/abierto, alternar cada semana", "series": ["12", "12", "12"], "peso": { "valor": 32, "unidad": "kg" }, "tipo": "máquina" },
-            { "id": "curl-biceps", "nombre": "Curl de bíceps con mancuerna", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
-            { "id": "curl-martillo", "nombre": "Curl martillo isométrico", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
-            { "id": "curl-zottman", "nombre": "Curl Zottman", "series": ["12", "12", "12"], "peso": { "valor": 6, "unidad": "kg" }, "tipo": "x mano" }
+            { "id": "curl-biceps", "nombre": "Curl de bíceps con mancuerna (intercalado)", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "curl-martillo", "nombre": "Curl martillo isométrico (intercalado)", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
+            { "id": "curl-zottman", "nombre": "Curl Zottman (intercalado)", "series": ["12", "12", "12"], "peso": { "valor": 6, "unidad": "kg" }, "tipo": "x mano" }
           ]
         }
       ],
