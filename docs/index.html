@@ -58,7 +58,7 @@ h1,h2,h3,h4,p{margin:0}
   .principal.historial{align-items:start}
   .ej{display:flex;flex-direction:column}
   .ej-cab{margin-bottom:14px}
-  .series{margin-top:auto}
+  .filas{margin-top:auto}
   .estir ul{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 }
 @media (min-width:1200px){ .app{grid-template-columns:minmax(0,1fr) 360px} }
@@ -133,15 +133,21 @@ h1,h2,h3,h4,p{margin:0}
 .ej.cuidado::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--amber)}
 .ej-cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 .ej-nom{min-width:0;padding-top:3px}
+.ej-tit{display:flex;align-items:flex-start;gap:6px}
 .ej-nom h3{font-size:17px;line-height:1.2;font-weight:500;letter-spacing:-.02em}
+/* Lápiz: abre el editor de peso y repeticiones */
+.lapiz{flex:none;width:28px;height:28px;margin:-4px 0 -4px -2px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:color .15s,background .15s}
+.lapiz svg{width:15px;height:15px}
+.lapiz:active{background:var(--inner);color:var(--ink)}
 .ej-nom p{margin-top:3px;font-size:13px;color:var(--soft)}
 .ej.hecho .ej-nom h3::after{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:7px;vertical-align:1px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:10px;font-weight:700}
-.peso{flex:none;text-align:right;background:var(--inner);border-radius:var(--ri);padding:8px 11px 9px;min-width:92px;transition:transform .1s}
+.peso{flex:none;text-align:right;background:var(--inner);border-radius:var(--ri);padding:8px 11px 9px;min-width:92px}
 .peso b{display:block;font-size:21px;line-height:1;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .peso span{display:block;margin-top:4px;font-size:11px;color:var(--soft);white-space:nowrap}
-.peso:active{transform:scale(.97)}
 .carga{flex:none;font-size:12px;color:var(--soft);background:var(--inner);border-radius:999px;padding:6px 11px;white-space:nowrap}
-.series{display:flex;gap:4px;margin-top:14px;align-items:center}
+/* Filas de series: una, o dos (lado 1 / lado 2) cuando se hace un lado completo y después el otro */
+.filas{display:grid;gap:4px;margin-top:14px}
+.series{display:flex;gap:4px;align-items:center}
 .serie{flex:1;min-width:0;height:50px;border-radius:var(--ri);background:var(--inner);font-size:18px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .12s,color .12s}
 .serie.largo{font-size:15px}
 .serie.on{background:var(--ink);color:var(--bg)}
@@ -199,6 +205,19 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
 .hoja{margin:auto auto calc(10px + env(safe-area-inset-bottom))}
 @media (min-width:640px){ .hoja{margin:auto} }
 .hoja form,.conf form{padding:20px 6px 6px}
+.hoja form{max-height:calc(100dvh - 30px);overflow-y:auto;overscroll-behavior:contain}
+/* Editor: secciones Peso y Repeticiones */
+.hoja .sub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 8px 8px 14px;font-size:13px;color:var(--soft)}
+.hoja .sub + .step{margin-top:0}
+.candado{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--inner);color:var(--soft);font-size:12px;font-weight:450}
+.candado.on{background:var(--ink);color:var(--bg)}
+.candado svg{width:13px;height:13px}
+.rep{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.rep .n{flex:none;width:62px;padding-left:10px;font-size:12px;color:var(--soft)}
+.rep button{flex:none;width:52px;height:48px;border-radius:var(--ri);background:var(--inner);font-size:22px;line-height:1}
+.rep button:active{background:var(--ink);color:var(--bg)}
+.rep output{flex:1;height:48px;border-radius:var(--ri);background:var(--inner);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500;letter-spacing:-.02em}
+.hoja .sep{height:10px}
 .hoja .e{padding:0 14px;font-size:13px;color:var(--soft)}
 .hoja h3{padding:0 14px;margin-top:4px;font-size:24px;line-height:1.08;font-weight:450;letter-spacing:-.03em}
 .hoja .tp{padding:0 14px;margin:4px 0 16px;font-size:13px;color:var(--soft);min-height:1em}
@@ -248,7 +267,7 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
 .toast.ver{opacity:1;transform:translate(-50%,0)}
 .cargando{padding:60px 18px;text-align:center;color:var(--soft)}
 @media (hover:hover){
-  .pill:not(.on):not(.negro):hover,.dia:not(.on):hover,.serie:not(.on):hover,.est:not(.on):hover,.peso:hover,.step button:hover,.tema:hover{filter:brightness(var(--hov,.96))}
+  .pill:not(.on):not(.negro):hover,.dia:not(.on):hover,.serie:not(.on):hover,.est:not(.on):hover,.lapiz:hover,.step button:hover,.tema:hover{filter:brightness(var(--hov,.96))}
 }
 @media (prefers-color-scheme: dark){ :root:not([data-tema="claro"]){ --hov:1.25; } }
 :root[data-tema="oscuro"]{ --hov:1.25; }
@@ -271,7 +290,7 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
     <div class="card acciones" id="acciones">
       <button class="pill" data-accion="descartar">Descartar</button>
       <button class="pill negro" data-accion="terminar">Terminar sesión</button>
-      <div class="crono" id="crono" role="timer" aria-label="Descanso entre series"><small>Descanso</small><b id="crono-n">00:00</b></div>
+      <div class="crono" id="crono" role="timer" aria-label="Descanso entre series"><small id="crono-t">Descanso</small><b id="crono-n">00:00</b></div>
     </div>
   </aside>
   <main class="principal" id="principal"><div class="card cargando">Cargando…</div></main>
@@ -282,6 +301,8 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
     <p class="e" id="h-dia"></p>
     <h3 id="h-nom"></h3>
     <p class="tp" id="h-tipo"></p>
+    <div id="h-peso">
+    <div class="sub"><span>Peso</span></div>
     <div class="step" data-u="kg">
       <button type="button" data-d="-1" aria-label="Bajar kilos">−</button>
       <label><input id="in-kg" inputmode="decimal" autocomplete="off" aria-label="Kilos"><span>kg</span></label>
@@ -292,7 +313,11 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
       <label><input id="in-lb" inputmode="decimal" autocomplete="off" aria-label="Libras"><span>lb</span></label>
       <button type="button" data-d="1" aria-label="Subir libras">+</button>
     </div>
-    <p class="nota">Cambias uno y el otro se ajusta solo · se guarda al instante</p>
+    <p class="nota">Cambias uno y el otro se ajusta solo</p>
+    </div>
+    <div class="sub"><span>Repeticiones</span><button type="button" class="candado" id="h-candado" aria-pressed="true"></button></div>
+    <div id="h-reps"></div>
+    <p class="nota">Se guarda al instante</p>
     <button class="btn" value="ok">Listo</button>
   </form>
 </dialog>
@@ -345,7 +370,8 @@ const $ = s => document.querySelector(s);
 /* ---------- estado ---------- */
 // borradas: {idSesión: fecha} para que una sesión borrada no reviva al juntar con otro dispositivo.
 // pendiente: hay cambios locales que todavía no se subieron al repo privado.
-function vacio(){ return { pesos: {}, cambios: [], sesiones: [], borradas: {}, actual: null, pendiente: false }; }
+// reps: {idEjercicio: {valores: ["12","12","12"], fecha}} repeticiones editadas en el sitio (gana la más reciente).
+function vacio(){ return { pesos: {}, reps: {}, cambios: [], sesiones: [], borradas: {}, actual: null, pendiente: false }; }
 function cargar(){
   try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s && typeof s === 'object') return Object.assign(vacio(), s); } catch (e) {}
   return vacio();
@@ -383,13 +409,23 @@ function pesoActual(e){
   if (loc && new Date(loc.fecha) >= desde) return { valor: loc.valor, unidad: loc.unidad };
   return { valor: e.peso.valor, unidad: e.peso.unidad };
 }
+// Repeticiones vigentes: la edición del sitio gana sobre el JSON, salvo que el JSON se actualice después.
+function seriesDe(e){
+  const loc = S.reps && S.reps[e.id];
+  const desde = new Date(e.series_desde || R.actualizado);
+  if (loc && Array.isArray(loc.valores) && loc.valores.length === e.series.length && new Date(loc.fecha) >= desde) return loc.valores;
+  return e.series;
+}
+const ladosDe = e => e.lados === 2 ? 2 : 1;
+// Botón i (en dos filas: 0..n-1 lado 1, n..2n-1 lado 2) → texto de la serie.
+const valorSerie = (e, i) => { const v = seriesDe(e); return v[i % v.length]; };
 const ultimaSesion = () => S.sesiones.length ? S.sesiones[S.sesiones.length - 1] : null;
 const siguienteDia = () => { const u = ultimaSesion(); return u ? (u.dia % 4) + 1 : 1; };
 const tieneProgreso = a => !!a && (Object.values(a.hechos).some(x => x.some(Boolean)) || Object.values(a.estir).some(Boolean));
 const actualDe = id => (S.actual && S.actual.dia === id) ? S.actual : null;
 function progreso(id){
   const a = actualDe(id); let hechas = 0, total = 0;
-  for (const e of ejerciciosDe(dia(id))) { total += e.series.length; if (a && a.hechos[e.id]) hechas += a.hechos[e.id].filter(Boolean).length; }
+  for (const e of ejerciciosDe(dia(id))) { total += seriesDe(e).length * ladosDe(e); if (a && a.hechos[e.id]) hechas += a.hechos[e.id].filter(Boolean).length; }
   return { hechas, total };
 }
 
@@ -450,19 +486,24 @@ function htmlPeso(e){
   const p = pesoActual(e);
   if (!p) return e.carga ? `<span class="carga">${esc(e.carga)}</span>` : '';
   const t = partesPeso(p);
-  return `<button class="peso" data-peso="${e.id}" aria-label="Editar peso de ${esc(e.nombre)}"><b>${t.main}</b><span>${t.alt}${e.tipo ? ' · ' + esc(e.tipo) : ''}</span></button>`;
+  return `<div class="peso"><b>${t.main}</b><span>${t.alt}${e.tipo ? ' · ' + esc(e.tipo) : ''}</span></div>`;
 }
+const ICONO_LAPIZ = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.6l2.2 2.2-7.9 7.9-3 .8.8-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 function htmlEj(e, a){
   const h = (a && a.hechos[e.id]) || [];
-  const hecho = e.series.every((_, i) => h[i]);
-  const series = e.series.map((s, i) => {
-    const t = enMarcha(e, i, a);
-    return `<button class="serie${h[i] ? ' on' : ''}${t !== null ? ' corre' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i + 1}: ${esc(s)}${e.por_lado ? ' por lado' : ''}">`
-      + `<span class="v">${t !== null ? reloj(t) : esc(s)}</span>${e.por_lado ? '<small class="pl">por lado</small>' : ''}</button>`;
-  }).join('');
+  const vals = seriesDe(e), n = vals.length, lados = ladosDe(e);
+  const hecho = Array.from({ length: n * lados }, (_, i) => h[i]).every(Boolean);
+  const boton = i => {
+    const s = vals[i % n], t = enMarcha(e, i, a), lado = Math.floor(i / n) + 1;
+    const pie = lados === 2 ? `lado ${lado}` : e.por_lado ? 'por lado' : '';
+    return `<button class="serie${h[i] ? ' on' : ''}${t !== null ? ' corre' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i % n + 1}: ${esc(s)}${pie ? ' ' + pie : ''}">`
+      + `<span class="v">${t !== null ? reloj(t) : esc(s)}</span>${pie ? `<small class="pl">${pie}</small>` : ''}</button>`;
+  };
+  const series = Array.from({ length: lados }, (_, l) =>
+    `<div class="series">${Array.from({ length: n }, (_, k) => boton(l * n + k)).join('')}</div>`).join('');
   return `<article class="card ej${e.cuidado ? ' cuidado' : ''}${hecho ? ' hecho' : ''}" id="ej-${e.id}">
-    <div class="ej-cab"><div class="ej-nom"><h3>${esc(e.nombre)}</h3>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ''}</div>${htmlPeso(e)}</div>
-    <div class="series">${series}</div>
+    <div class="ej-cab"><div class="ej-nom"><div class="ej-tit"><h3>${esc(e.nombre)}</h3><button class="lapiz" data-editar="${e.id}" aria-label="Editar peso y repeticiones de ${esc(e.nombre)}">${ICONO_LAPIZ}</button></div>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ''}</div>${htmlPeso(e)}</div>
+    <div class="filas">${series}</div>
   </article>`;
 }
 function textoEstir(d, a, k){
@@ -519,11 +560,12 @@ async function tocarSerie(id, i){
   const a = await prepararSesion(); if (!a) return;
   const h = a.hechos[id] || (a.hechos[id] = []);
   h[i] = !h[i];
-  const ahora = Date.now(), dur = duracion(buscarEj(id).e.series[i]);
+  const ahora = Date.now(), dur = duracion(valorSerie(buscarEj(id).e, i));
   const t = a.tiempos || (a.tiempos = {}), ti = t[id] || (t[id] = []);
   if (dur && h[i]) ti[i] = ahora; else delete ti[i];
   // Cada toque reinicia el descanso; en una serie con tiempo, el descanso empieza cuando termina el tiempo.
   a.descanso = dur && h[i] ? ahora + dur : ahora;
+  a.limite = DESCANSO_ROJO; a.modo = 'descanso';
   guardar(); vibrar(); repintarEj(id); pintarProgreso(); arrancarSeries();
 }
 
@@ -538,7 +580,7 @@ function duracion(txt){
 }
 // Milisegundos transcurridos si esa serie con tiempo está corriendo; si no, null.
 function enMarcha(e, i, a){
-  const dur = duracion(e.series[i]), ini = a && a.hechos[e.id] && a.hechos[e.id][i] && a.tiempos && a.tiempos[e.id] && a.tiempos[e.id][i];
+  const dur = duracion(valorSerie(e, i)), ini = a && a.hechos[e.id] && a.hechos[e.id][i] && a.tiempos && a.tiempos[e.id] && a.tiempos[e.id][i];
   if (!dur || !ini) return null;
   const t = Date.now() - ini;
   return t >= 0 && t < dur ? t : null;
@@ -572,8 +614,12 @@ function pintarCrono(){
   const seg = t ? Math.min(Math.max(0, (Date.now() - t) / 1000), DESCANSO_MAX) : 0;
   const ent = Math.floor(seg), cen = Math.floor((seg - ent) * 100 + 1e-6);
   $('#crono-n').textContent = String(ent).padStart(2, '0') + ':' + String(cen).padStart(2, '0');
-  // Gris mientras espera (p. ej. durante una plancha); rojo desde que empieza a correr hasta los 30 s.
-  el.classList.toggle('rojo', !!t && Date.now() >= t && seg < DESCANSO_ROJO);
+  // Gris mientras espera (p. ej. durante una plancha); rojo desde que empieza a correr hasta el límite:
+  // 30 s de descanso entre series, 20 s en estiramientos de inicio y 45 s en los finales.
+  const lim = (S.actual && S.actual.limite) || DESCANSO_ROJO, estir = !!(S.actual && S.actual.modo === 'estir');
+  el.classList.toggle('rojo', !!t && Date.now() >= t && seg < lim);
+  const etiqueta = estir ? 'Estiramiento' : 'Descanso';
+  if ($('#crono-t').textContent !== etiqueta) { $('#crono-t').textContent = etiqueta; el.setAttribute('aria-label', estir ? 'Tiempo de estiramiento' : 'Descanso entre series'); }
   const visible = $('#acciones').classList.contains('ver') && document.visibilityState === 'visible';
   if (t && seg < DESCANSO_MAX && visible) cronoAnim = requestAnimationFrame(pintarCrono);
 }
@@ -582,6 +628,9 @@ document.addEventListener('visibilitychange', arrancarCrono);
 async function tocarEstir(k){
   const a = await prepararSesion(); if (!a) return;
   a.estir[k] = !a.estir[k];
+  // Cada toque reinicia el cronómetro de abajo, en rojo hasta 20 s (inicio) o 45 s (final).
+  a.descanso = Date.now(); a.modo = 'estir';
+  a.limite = R.estiramientos_seg[k[0] === 'i' ? 'inicio' : 'final'];
   guardar(); vibrar();
   const btn = document.querySelector(`[data-est="${k}"]`);
   btn.classList.toggle('on', a.estir[k]); btn.setAttribute('aria-pressed', a.estir[k]);
@@ -593,7 +642,7 @@ async function terminar(){
   const d = dia(a.dia), { hechas, total } = progreso(a.dia);
   if (hechas < total && !(await confirmar(`Llevas ${hechas} de ${total} series. ¿Guardas la sesión así?`, 'Guardar sesión'))) return;
   const ejercicios = {};
-  for (const e of ejerciciosDe(d)) ejercicios[e.id] = { hechas: (a.hechos[e.id] || []).filter(Boolean).length, total: e.series.length, peso: pesoActual(e) };
+  for (const e of ejerciciosDe(d)) ejercicios[e.id] = { hechas: (a.hechos[e.id] || []).filter(Boolean).length, total: seriesDe(e).length * ladosDe(e), peso: pesoActual(e), series: seriesDe(e).slice() };
   S.sesiones.push({ id: Date.now().toString(36), dia: a.dia, inicio: a.inicio, fin: new Date().toISOString(), ejercicios,
     estir: Object.values(a.estir).filter(Boolean).length });
   S.actual = null; guardar();
@@ -607,12 +656,14 @@ async function descartar(){
   S.actual = null; guardar(); renderHoy();
 }
 
-/* ---------- hoja de peso ---------- */
-let hojaId = null, hojaInicial = null;
+/* ---------- editor: peso y repeticiones (se abre con el lápiz) ---------- */
+let hojaId = null, hojaInicial = null, hojaReps = null, candado = true;
 function abrirHoja(id){
   const { e, d } = buscarEj(id);
-  hojaId = id; hojaInicial = pesoActual(e);
-  $('#h-dia').textContent = `Día ${d.id} · Peso`;
+  hojaId = id; hojaInicial = pesoActual(e); hojaReps = seriesDe(e).slice();
+  candado = hojaReps.every(v => v === hojaReps[0]); // escalonado → candado abierto
+  $('#h-peso').hidden = !e.peso;
+  $('#h-dia').textContent = `Día ${d.id} · Editar`;
   $('#h-nom').textContent = e.nombre;
   $('#h-tipo').textContent = e.tipo ? e.tipo.charAt(0).toUpperCase() + e.tipo.slice(1) : '';
   pintarHoja();
@@ -620,7 +671,9 @@ function abrirHoja(id){
 }
 function pintarHoja(salvo){
   if (!hojaId) return; // el "blur" de un campo puede llegar después de cerrar la hoja
+  pintarReps();
   const p = pesoActual(buscarEj(hojaId).e);
+  if (!p) return;
   if (salvo !== 'kg') $('#in-kg').value = num1(enKg(p));
   if (salvo !== 'lb') $('#in-lb').value = p.unidad === 'lb' ? num1(p.valor) : String(Math.round(enLb(p)));
   document.querySelectorAll('.step').forEach(s => s.classList.toggle('der', s.dataset.u !== p.unidad));
@@ -636,11 +689,37 @@ function pasoPeso(u, dir){
   const n = dir > 0 ? Math.floor(v / paso + 1e-6) * paso + paso : Math.ceil(v / paso - 1e-6) * paso - paso;
   fijarPeso(n, u); vibrar();
 }
+// Repeticiones: con candado cerrado, todas cambian a la vez; abierto, cada una por separado (escalonado).
+// Las series con tiempo cambian de 5 en 5 s.
+const segundosDe = v => duracion(v) / 1000;
+const textoSeg = sg => sg % 60 === 0 ? `${sg / 60} min` : `${sg} s`;
+function pintarReps(){
+  const vals = seriesDe(buscarEj(hojaId).e), c = $('#h-candado');
+  c.classList.toggle('on', candado); c.setAttribute('aria-pressed', candado);
+  c.innerHTML = (candado ? ICONO_CANDADO : ICONO_ABIERTO) + (candado ? 'Todas a la vez' : 'Una por una');
+  $('#h-reps').innerHTML = vals.map((v, i) => `<div class="rep"><span class="n">Serie ${i + 1}</span>`
+    + `<button type="button" data-rep="${i}" data-rd="-1" aria-label="Menos en la serie ${i + 1}">−</button>`
+    + `<output aria-live="polite">${esc(v)}</output>`
+    + `<button type="button" data-rep="${i}" data-rd="1" aria-label="Más en la serie ${i + 1}">+</button></div>`).join('');
+}
+function pasoRep(i, dir){
+  const e = buscarEj(hojaId).e, vals = seriesDe(e).slice(), v = vals[i];
+  let nuevo;
+  if (duracion(v)) nuevo = textoSeg(Math.min(600, Math.max(5, Math.round(segundosDe(v) / 5) * 5 + dir * 5)));
+  else { const n = parseInt(v, 10); if (!isFinite(n)) return; nuevo = String(Math.min(99, Math.max(1, n + dir))); }
+  if (candado) vals.fill(nuevo); else vals[i] = nuevo;
+  S.reps[hojaId] = { valores: vals, fecha: new Date().toISOString() };
+  guardar(); vibrar(); pintarReps(); repintarEj(hojaId); if (vista === 'hoy') pintarProgreso();
+}
+const ICONO_CANDADO = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const ICONO_ABIERTO = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.3-.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function cerrarHoja(){
   if (!hojaId) return;
-  const ahora = pesoActual(buscarEj(hojaId).e);
-  const cambio = ahora.valor !== hojaInicial.valor || ahora.unidad !== hojaInicial.unidad;
-  if (cambio) S.cambios.push({ fecha: new Date().toISOString(), id: hojaId, de: hojaInicial, a: ahora });
+  const ej = buscarEj(hojaId).e, ahora = pesoActual(ej);
+  const cambioReps = seriesDe(ej).join('|') !== hojaReps.join('|');
+  const cambioPeso = !!ahora && (ahora.valor !== hojaInicial.valor || ahora.unidad !== hojaInicial.unidad);
+  const cambio = cambioPeso || cambioReps;
+  if (cambioPeso) S.cambios.push({ fecha: new Date().toISOString(), id: hojaId, de: hojaInicial, a: ahora });
   guardar(); hojaId = null;
   if (cambio) marcarCambio();
 }
@@ -685,7 +764,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '13';
+const VERSION = '14';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
@@ -707,20 +786,22 @@ const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Ar
 const aB64 = t => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const deB64 = t => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, '')), c => c.charCodeAt(0)));
 
-const datosLocales = () => ({ pesos: S.pesos, cambios: S.cambios, sesiones: S.sesiones, borradas: S.borradas || {} });
+const datosLocales = () => ({ pesos: S.pesos, reps: S.reps || {}, cambios: S.cambios, sesiones: S.sesiones, borradas: S.borradas || {} });
 function fusionar(a, b){
   const borradas = { ...(a.borradas || {}), ...(b.borradas || {}) };
   const pesos = { ...(a.pesos || {}) };
   for (const [id, p] of Object.entries(b.pesos || {})) if (!pesos[id] || new Date(p.fecha) > new Date(pesos[id].fecha)) pesos[id] = p;
+  const reps = { ...(a.reps || {}) };
+  for (const [id, r] of Object.entries(b.reps || {})) if (!reps[id] || new Date(r.fecha) > new Date(reps[id].fecha)) reps[id] = r;
   const cambios = new Map(), sesiones = new Map();
   for (const c of [...(a.cambios || []), ...(b.cambios || [])]) cambios.set(c.id + '|' + c.fecha, c);
   for (const s of [...(a.sesiones || []), ...(b.sesiones || [])]) if (!borradas[s.id]) sesiones.set(s.id, s);
   const por = k => (x, y) => new Date(x[k]) - new Date(y[k]);
-  return { version: 1, pesos, cambios: [...cambios.values()].sort(por('fecha')), sesiones: [...sesiones.values()].sort(por('fin')), borradas };
+  return { version: 1, pesos, reps, cambios: [...cambios.values()].sort(por('fecha')), sesiones: [...sesiones.values()].sort(por('fin')), borradas };
 }
 function aplicar(u){
   const antes = canon(datosLocales());
-  Object.assign(S, { pesos: u.pesos, cambios: u.cambios, sesiones: u.sesiones, borradas: u.borradas });
+  Object.assign(S, { pesos: u.pesos, reps: u.reps, cambios: u.cambios, sesiones: u.sesiones, borradas: u.borradas });
   guardar();
   if (canon(datosLocales()) !== antes && R) {
     if (vista === 'historial') renderHistorial();
@@ -909,7 +990,9 @@ document.addEventListener('click', e => {
   if (t.dataset.dia) { diaVista = +t.dataset.dia; diaElegido = true; renderHoy(); return; }
   if (t.dataset.ej) return tocarSerie(t.dataset.ej, +t.dataset.i);
   if (t.dataset.est) return tocarEstir(t.dataset.est);
-  if (t.dataset.peso) return abrirHoja(t.dataset.peso);
+  if (t.dataset.editar) return abrirHoja(t.dataset.editar);
+  if (t.dataset.rep) return pasoRep(+t.dataset.rep, +t.dataset.rd);
+  if (t.id === 'h-candado') { candado = !candado; vibrar(); return pintarReps(); }
   if (t.dataset.d) return pasoPeso(t.closest('.step').dataset.u, +t.dataset.d);
   if (t.dataset.accion === 'terminar') return terminar();
   if (t.dataset.accion === 'descartar') return descartar();

@@ -10,7 +10,7 @@
         {
           "titulo": "Ejercicios",
           "ejercicios": [
-            { "id": "rotacion-externa", "nombre": "Rotación externa de hombro", "detalle": "Mancuerna, en pared", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "un brazo a la vez" },
+            { "id": "rotacion-externa", "nombre": "Rotación externa de hombro", "detalle": "Mancuerna, en pared", "series": ["12", "12", "12"], "lados": 2, "peso": { "valor": 4, "unidad": "kg" }, "tipo": "un brazo a la vez" },
             { "id": "press-militar", "nombre": "Press militar de hombros", "detalle": "Dos manos a la vez", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "elevacion-lateral", "nombre": "Elevación lateral", "series": ["12", "12", "12"], "peso": { "valor": 5, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "apertura-horizontal", "nombre": "Apertura horizontal de pie", "series": ["12", "12", "12"], "peso": { "valor": 3, "unidad": "kg" }, "tipo": "x mano" },
@@ -33,7 +33,7 @@
             { "id": "sentadilla-goblet", "nombre": "Sentadilla goblet", "detalle": "Una mancuerna", "series": ["12", "12", "12"], "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
             { "id": "zancadas", "nombre": "Zancadas", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "extension-rodilla", "nombre": "Extensión de rodilla", "detalle": "Máquina", "series": ["12", "12", "12"], "peso": { "valor": 30, "unidad": "lb" }, "tipo": "máquina" },
-            { "id": "hip-thrust", "nombre": "Hip thrust a una pierna", "detalle": "Saco búlgaro", "series": ["12", "12", "12"], "por_lado": true, "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
+            { "id": "hip-thrust", "nombre": "Hip thrust a una pierna", "detalle": "Saco búlgaro", "series": ["12", "12", "12"], "lados": 2, "peso": { "valor": 10, "unidad": "kg" }, "tipo": "total", "cuidado": true },
             { "id": "elevacion-talones", "nombre": "Elevación de talones", "series": ["35", "40", "45"], "carga": "Sin peso" }
           ]
         }
@@ -68,7 +68,7 @@
           "titulo": "Core y estabilidad",
           "ejercicios": [
             { "id": "plancha-frontal", "nombre": "Plancha frontal", "series": ["1 min", "1 min", "1 min"] },
-            { "id": "plancha-lateral", "nombre": "Plancha lateral", "series": ["1 min", "1 min", "1 min"], "por_lado": true },
+            { "id": "plancha-lateral", "nombre": "Plancha lateral", "series": ["1 min", "1 min", "1 min"], "lados": 2 },
             { "id": "dead-bug", "nombre": "Dead bug", "series": ["10", "10", "10"], "por_lado": true, "peso": { "valor": 2, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "bird-dog", "nombre": "Bird dog", "series": ["10", "10", "10"], "por_lado": true, "peso": { "valor": 2, "unidad": "kg" }, "tipo": "x mano" }
           ]
@@ -77,9 +77,9 @@
           "titulo": "Cadena posterior y glúteo",
           "ejercicios": [
             { "id": "peso-muerto", "nombre": "Peso muerto con mancuernas", "series": ["12", "12", "12"], "peso": { "valor": 9, "unidad": "kg" }, "tipo": "x mano", "cuidado": true },
-            { "id": "banda-lateral", "nombre": "Elevación lateral de pierna con banda", "detalle": "De pie", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" },
-            { "id": "banda-atras", "nombre": "Elevación de pierna hacia atrás con banda", "detalle": "De pie", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" },
-            { "id": "patada-banda", "nombre": "Patada en cuatro apoyos con banda", "detalle": "Pierna flexionada", "series": ["15", "15", "15"], "por_lado": true, "carga": "Banda ultra" }
+            { "id": "banda-lateral", "nombre": "Elevación lateral de pierna con banda", "detalle": "De pie", "series": ["15", "15", "15"], "lados": 2, "carga": "Banda ultra" },
+            { "id": "banda-atras", "nombre": "Elevación de pierna hacia atrás con banda", "detalle": "De pie", "series": ["15", "15", "15"], "lados": 2, "carga": "Banda ultra" },
+            { "id": "patada-banda", "nombre": "Patada en cuatro apoyos con banda", "detalle": "Pierna flexionada", "series": ["15", "15", "15"], "lados": 2, "carga": "Banda ultra" }
           ]
         }
       ],
