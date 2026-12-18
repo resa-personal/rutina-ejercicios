@@ -10,7 +10,7 @@
         {
           "titulo": "Ejercicios",
           "ejercicios": [
-            { "id": "rotacion-externa", "nombre": "Rotación externa de hombro", "detalle": "Mancuerna, en pared", "series": ["12", "12", "12"], "lados": 2, "peso": { "valor": 4, "unidad": "kg" }, "tipo": "un brazo a la vez" },
+            { "id": "rotacion-externa", "nombre": "Rotación externa de hombro (intercalada)", "detalle": "Mancuerna, en pared", "series": ["12", "12", "12"], "peso": { "valor": 4, "unidad": "kg" }, "tipo": "un brazo a la vez" },
             { "id": "press-militar", "nombre": "Press militar de hombros", "detalle": "Dos manos a la vez", "series": ["12", "12", "12"], "peso": { "valor": 7, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "elevacion-lateral", "nombre": "Elevación lateral", "series": ["12", "12", "12"], "peso": { "valor": 5, "unidad": "kg" }, "tipo": "x mano" },
             { "id": "apertura-horizontal", "nombre": "Apertura horizontal de pie", "series": ["12", "12", "12"], "peso": { "valor": 3, "unidad": "kg" }, "tipo": "x mano" },
