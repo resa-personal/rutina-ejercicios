@@ -170,6 +170,15 @@ h1,h2,h3,h4,p{margin:0}
 .estir .tt span{display:block;margin-top:2px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .estir ul{list-style:none;margin:0;padding:0 4px 4px;display:grid;gap:4px}
 .est{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border-radius:var(--ri);background:var(--inner);font-size:15px}
+.est{position:relative;overflow:hidden;min-height:54px}
+/* Estiramiento en marcha: el nombre se cambia por la cuenta regresiva y el botón se llena de izquierda a derecha.
+   La capa de encima repite el texto con los colores invertidos y se recorta al avance. */
+.est.corre{display:block;padding:0;height:54px}
+.est .capa{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.est .capa b{font-size:48px;line-height:54px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.est .capa span{font-size:14px;text-align:right}
+.est .llena{background:var(--ink);color:var(--bg);clip-path:inset(0 100% 0 0)}
+.est.prep .base{color:var(--soft)}
 .est i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--faint)}
 .est.on{background:var(--ink);color:var(--bg)}
 .est.on i{border-color:var(--bg);background:var(--bg);box-shadow:inset 0 0 0 4px var(--ink)}
@@ -421,7 +430,7 @@ const ladosDe = e => e.lados === 2 ? 2 : 1;
 const valorSerie = (e, i) => { const v = seriesDe(e); return v[i % v.length]; };
 const ultimaSesion = () => S.sesiones.length ? S.sesiones[S.sesiones.length - 1] : null;
 const siguienteDia = () => { const u = ultimaSesion(); return u ? (u.dia % 4) + 1 : 1; };
-const tieneProgreso = a => !!a && (Object.values(a.hechos).some(x => x.some(Boolean)) || Object.values(a.estir).some(Boolean));
+const tieneProgreso = a => !!a && (!!a.corre || Object.values(a.hechos).some(x => x.some(Boolean)) || Object.values(a.estir).some(Boolean));
 const actualDe = id => (S.actual && S.actual.dia === id) ? S.actual : null;
 function progreso(id){
   const a = actualDe(id); let hechas = 0, total = 0;
@@ -510,11 +519,18 @@ function textoEstir(d, a, k){
   const n = d.estiramientos.filter((_, i) => a && a.estir[k + i]).length;
   return `${R.estiramientos_seg[k === 'i' ? 'inicio' : 'final']} s cada uno · ${n}/${d.estiramientos.length}`;
 }
+const nombreEstir = s => s.nombre || s;
+const ladosEstir = s => s.lados === 2 ? 2 : 1;
+function htmlBotonEstir(s, k, a){
+  const on = a && a.estir[k], f = a && a.corre && a.corre.k === k ? faseEstir(a.corre) : null;
+  if (f && !f.fin) {
+    const capa = c => `<span class="capa ${c}"><b>${f.num}</b><span>${f.texto}</span></span>`;
+    return `<button class="est corre${f.prep ? ' prep' : ''}" data-est="${k}" aria-label="Cancelar ${esc(nombreEstir(s))}">${capa('base')}${capa('llena')}</button>`;
+  }
+  return `<button class="est${on ? ' on' : ''}" data-est="${k}" aria-pressed="${!!on}"><i></i>${esc(nombreEstir(s))}</button>`;
+}
 function htmlEstir(d, a, k){
-  const items = d.estiramientos.map((s, i) => {
-    const on = a && a.estir[k + i];
-    return `<li><button class="est${on ? ' on' : ''}" data-est="${k + i}" aria-pressed="${!!on}"><i></i>${esc(s)}</button></li>`;
-  }).join('');
+  const items = d.estiramientos.map((s, i) => `<li>${htmlBotonEstir(s, k + i, a)}</li>`).join('');
   return `<section class="card estir">
     <div class="estir-cab"><div class="tt"><b>Estiramientos ${k === 'i' ? 'de inicio' : 'finales'}</b><span id="est-n-${k}">${textoEstir(d, a, k)}</span></div></div>
     <ul>${items}</ul></section>`;
@@ -531,7 +547,7 @@ function renderHoy(){
     ${bloques}
     <h2 class="sec-t">Al terminar</h2>
     ${htmlEstir(d, a, 'f')}`;
-  pintarProgreso(); arrancarSeries();
+  pintarProgreso(); arrancarSeries(); arrancarEstir();
 }
 function pintarProgreso(){
   if (vista !== 'hoy') { $('#acciones').classList.remove('ver'); return; }
@@ -565,7 +581,6 @@ async function tocarSerie(id, i){
   if (dur && h[i]) ti[i] = ahora; else delete ti[i];
   // Cada toque reinicia el descanso; en una serie con tiempo, el descanso empieza cuando termina el tiempo.
   a.descanso = dur && h[i] ? ahora + dur : ahora;
-  a.limite = DESCANSO_ROJO; a.modo = 'descanso';
   guardar(); vibrar(); repintarEj(id); pintarProgreso(); arrancarSeries();
 }
 
@@ -614,28 +629,83 @@ function pintarCrono(){
   const seg = t ? Math.min(Math.max(0, (Date.now() - t) / 1000), DESCANSO_MAX) : 0;
   const ent = Math.floor(seg), cen = Math.floor((seg - ent) * 100 + 1e-6);
   $('#crono-n').textContent = String(ent).padStart(2, '0') + ':' + String(cen).padStart(2, '0');
-  // Gris mientras espera (p. ej. durante una plancha); rojo desde que empieza a correr hasta el límite:
-  // 30 s de descanso entre series, 20 s en estiramientos de inicio y 45 s en los finales.
-  const lim = (S.actual && S.actual.limite) || DESCANSO_ROJO, estir = !!(S.actual && S.actual.modo === 'estir');
-  el.classList.toggle('rojo', !!t && Date.now() >= t && seg < lim);
-  const etiqueta = estir ? 'Estiramiento' : 'Descanso';
-  if ($('#crono-t').textContent !== etiqueta) { $('#crono-t').textContent = etiqueta; el.setAttribute('aria-label', estir ? 'Tiempo de estiramiento' : 'Descanso entre series'); }
+  // Gris mientras espera (p. ej. durante una plancha); rojo los primeros 30 s desde que empieza a correr.
+  el.classList.toggle('rojo', !!t && Date.now() >= t && seg < DESCANSO_ROJO);
   const visible = $('#acciones').classList.contains('ver') && document.visibilityState === 'visible';
   if (t && seg < DESCANSO_MAX && visible) cronoAnim = requestAnimationFrame(pintarCrono);
 }
 function arrancarCrono(){ if (cronoAnim) cancelAnimationFrame(cronoAnim); pintarCrono(); }
 document.addEventListener('visibilitychange', arrancarCrono);
+
+/* ---------- estiramientos con cuenta regresiva ----------
+   Al tocar uno: 5 s para ponerse en posición y luego la cuenta (20 s inicio, 45 s final); con dos lados,
+   se repite para el lado 2. Se calcula con la hora guardada en la sesión en curso (actual.corre). */
+const PREPARACION = 5;
+function estirDe(k){
+  const s = dia(S.actual.dia).estiramientos[+k.slice(1)];
+  return { s, dur: R.estiramientos_seg[k[0] === 'i' ? 'inicio' : 'final'], lados: ladosEstir(s) };
+}
+function faseEstir(c){
+  const { dur, lados } = estirDe(c.k), ciclo = PREPARACION + dur;
+  const t = Math.max(0, (Date.now() - c.t0) / 1000);
+  if (t >= ciclo * lados) return { fin: true };
+  const lado = Math.floor(t / ciclo), r = t - lado * ciclo, prep = r < PREPARACION;
+  const nombreLado = lados === 2 ? `(lado ${lado + 1})` : '';
+  return {
+    fin: false, prep, id: lado * 2 + (prep ? 0 : 1),
+    num: Math.ceil(prep ? PREPARACION - r : ciclo - r),
+    avance: prep ? 0 : (r - PREPARACION) / dur,
+    texto: prep ? ('Prepárate ' + nombreLado).trim() : nombreLado
+  };
+}
+let estirAnim = null, estirFase = null, despierto = null;
+async function pantallaEncendida(si){
+  try {
+    if (si && !despierto && navigator.wakeLock) {
+      despierto = await navigator.wakeLock.request('screen');
+      despierto.addEventListener('release', () => despierto = null);
+    } else if (!si && despierto) { const d = despierto; despierto = null; await d.release(); }
+  } catch (e) { /* el navegador puede negarlo; el conteo sigue igual */ }
+}
+function repintarEstir(k){
+  const btn = document.querySelector(`[data-est="${k}"]`); if (!btn) return;
+  const d = dia(diaVista), a = actualDe(diaVista);
+  btn.outerHTML = htmlBotonEstir(d.estiramientos[+k.slice(1)], k, a);
+  $('#est-n-' + k[0]).textContent = textoEstir(d, a, k[0]);
+}
+function pintarEstir(){
+  estirAnim = null;
+  const c = S.actual && S.actual.corre;
+  if (!c) return pantallaEncendida(false);
+  const f = faseEstir(c);
+  if (f.fin) {
+    S.actual.estir[c.k] = true; delete S.actual.corre; estirFase = null;
+    guardar(); if (navigator.vibrate) navigator.vibrate([90, 70, 90]);
+    if (vista === 'hoy' && S.actual.dia === diaVista) { repintarEstir(c.k); pintarProgreso(); }
+    return pantallaEncendida(false);
+  }
+  if (estirFase !== null && f.id !== estirFase && navigator.vibrate) navigator.vibrate(90);
+  const cambioFase = f.id !== estirFase; estirFase = f.id;
+  let btn = S.actual.dia === diaVista && document.querySelector(`.est.corre[data-est="${c.k}"]`);
+  if (btn && cambioFase) { repintarEstir(c.k); btn = document.querySelector(`.est.corre[data-est="${c.k}"]`); }
+  if (btn) {
+    for (const b of btn.querySelectorAll('b')) if (b.textContent !== String(f.num)) b.textContent = f.num;
+    btn.querySelector('.llena').style.clipPath = `inset(0 ${(100 - f.avance * 100).toFixed(2)}% 0 0)`;
+  }
+  if (document.visibilityState === 'visible') { pantallaEncendida(true); estirAnim = requestAnimationFrame(pintarEstir); }
+}
+function arrancarEstir(){ if (estirAnim) cancelAnimationFrame(estirAnim); pintarEstir(); }
 async function tocarEstir(k){
   const a = await prepararSesion(); if (!a) return;
-  a.estir[k] = !a.estir[k];
-  // Cada toque reinicia el cronómetro de abajo, en rojo hasta 20 s (inicio) o 45 s (final).
-  a.descanso = Date.now(); a.modo = 'estir';
-  a.limite = R.estiramientos_seg[k[0] === 'i' ? 'inicio' : 'final'];
+  const antes = a.corre && a.corre.k;
+  delete a.corre; estirFase = null;
+  if (antes !== k) {
+    if (a.estir[k]) a.estir[k] = false;           // ya hecho: tocar lo desmarca
+    else a.corre = { k, t0: Date.now() };         // empieza
+  }                                               // si era el que corría, se cancela
   guardar(); vibrar();
-  const btn = document.querySelector(`[data-est="${k}"]`);
-  btn.classList.toggle('on', a.estir[k]); btn.setAttribute('aria-pressed', a.estir[k]);
-  $('#est-n-' + k[0]).textContent = textoEstir(dia(diaVista), a, k[0]);
-  pintarProgreso();
+  if (antes && antes !== k) repintarEstir(antes);
+  repintarEstir(k); pintarProgreso(); arrancarEstir();
 }
 async function terminar(){
   const a = S.actual; if (!a) return;
@@ -764,7 +834,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '16';
+const VERSION = '17';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';

@@ -20,7 +20,7 @@
           ]
         }
       ],
-      "estiramientos": ["Tríceps sobre la cabeza", "Pectoral en pared, brazo extendido", "Pectoral en pared, codo a 90°", "Trapecio superior"]
+      "estiramientos": [{ "nombre": "Tríceps sobre la cabeza", "lados": 2 }, { "nombre": "Pectoral en pared, brazo extendido", "lados": 2 }, { "nombre": "Pectoral en pared, codo a 90°", "lados": 2 }, { "nombre": "Trapecio superior", "lados": 2 }]
     },
     {
       "id": 2,
@@ -38,7 +38,7 @@
           ]
         }
       ],
-      "estiramientos": ["Cuádriceps de pie", "Flexión de tronco de pie", "Pantorrilla con punta elevada", "Banda iliotibial / cadena lateral"]
+      "estiramientos": [{ "nombre": "Cuádriceps de pie", "lados": 2 }, "Flexión de tronco de pie", { "nombre": "Pantorrilla con punta elevada", "lados": 2 }, { "nombre": "Banda iliotibial / cadena lateral", "lados": 2 }]
     },
     {
       "id": 3,
@@ -57,7 +57,7 @@
           ]
         }
       ],
-      "estiramientos": ["Deltoides posterior cruzado", "Deltoides posterior, versión baja", "Extensores del antebrazo", "Flexores del antebrazo"]
+      "estiramientos": [{ "nombre": "Deltoides posterior cruzado", "lados": 2 }, { "nombre": "Deltoides posterior, versión baja", "lados": 2 }, { "nombre": "Extensores del antebrazo", "lados": 2 }, { "nombre": "Flexores del antebrazo", "lados": 2 }]
     },
     {
       "id": 4,
@@ -83,7 +83,7 @@
           ]
         }
       ],
-      "estiramientos": ["Flexión de tronco con piernas abiertas", "Glúteo de pie", "Aductores en zancada lateral"]
+      "estiramientos": ["Flexión de tronco con piernas abiertas", { "nombre": "Glúteo de pie", "lados": 2 }, { "nombre": "Aductores en zancada lateral", "lados": 2 }]
     }
   ]
 }
