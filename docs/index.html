@@ -645,6 +645,7 @@ function estirDe(k){
   const s = dia(S.actual.dia).estiramientos[+k.slice(1)];
   return { s, dur: R.estiramientos_seg[k[0] === 'i' ? 'inicio' : 'final'], lados: ladosEstir(s) };
 }
+const segCent = s => { const cs = Math.ceil(s * 100); return `${String(Math.floor(cs / 100)).padStart(2, '0')}:${String(cs % 100).padStart(2, '0')}`; };
 function faseEstir(c){
   const { dur, lados } = estirDe(c.k), ciclo = PREPARACION + dur;
   const t = Math.max(0, (Date.now() - c.t0) / 1000);
@@ -653,7 +654,7 @@ function faseEstir(c){
   const nombreLado = lados === 2 ? `(lado ${lado + 1})` : '';
   return {
     fin: false, prep, id: lado * 2 + (prep ? 0 : 1),
-    num: Math.ceil(prep ? PREPARACION - r : ciclo - r),
+    num: segCent(prep ? PREPARACION - r : ciclo - r),   // segundos:centésimas
     avance: prep ? 0 : (r - PREPARACION) / dur,
     texto: prep ? ('Prepárate ' + nombreLado).trim() : nombreLado
   };
@@ -689,7 +690,7 @@ function pintarEstir(){
   let btn = S.actual.dia === diaVista && document.querySelector(`.est.corre[data-est="${c.k}"]`);
   if (btn && cambioFase) { repintarEstir(c.k); btn = document.querySelector(`.est.corre[data-est="${c.k}"]`); }
   if (btn) {
-    for (const b of btn.querySelectorAll('b')) if (b.textContent !== String(f.num)) b.textContent = f.num;
+    for (const b of btn.querySelectorAll('b')) if (b.textContent !== f.num) b.textContent = f.num;
     btn.querySelector('.llena').style.clipPath = `inset(0 ${(100 - f.avance * 100).toFixed(2)}% 0 0)`;
   }
   if (document.visibilityState === 'visible') { pantallaEncendida(true); estirAnim = requestAnimationFrame(pintarEstir); }
@@ -834,7 +835,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '17';
+const VERSION = '18';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
