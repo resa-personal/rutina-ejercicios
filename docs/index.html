@@ -710,7 +710,7 @@ async function tocarEstir(k){
   delete a.corre; estirFase = null;
   if (antes !== k) {
     if (a.estir[k]) a.estir[k] = false;           // ya hecho: tocar lo desmarca
-    else a.corre = { k, t0: Date.now() };         // empieza
+    else { a.corre = { k, t0: Date.now() }; delete a.descanso; }   // empieza: se apaga el descanso
   }                                               // si era el que corría, se cancela
   guardar(); vibrar();
   if (antes && antes !== k) repintarEstir(antes);
@@ -843,7 +843,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '21';
+const VERSION = '22';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
