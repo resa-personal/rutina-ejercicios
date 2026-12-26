@@ -563,7 +563,7 @@ async function tocarSerie(id, i){
 }
 
 /* ---------- series con tiempo (p. ej. plancha "1 min") ----------
-   Al tocarla hay 5 s de preparación (en verde) y luego cuenta adentro de 0:00 hasta su duración; al llegar
+   Al tocarla hay 5 s de preparación (en verde) y luego cuenta adentro de 00:00 hasta su duración (segundos:centésimas); al llegar
    vibra y queda con ✓.
    Tocarla mientras corre la desmarca. Se calcula con la hora guardada en la sesión en curso. */
 function duracion(txt){
@@ -579,7 +579,8 @@ function enMarcha(e, i, a){
   const t = Date.now() - ini;
   return t >= -PREPARACION * 1000 && t < dur ? t : null;
 }
-const reloj = ms => { const seg = Math.floor(ms / 1000); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
+// Segundos:centésimas, subiendo (00:00 → 60:00 en una plancha de 1 min).
+const reloj = ms => { const cs = Math.floor(ms / 10); return `${String(Math.floor(cs / 100)).padStart(2, '0')}:${String(cs % 100).padStart(2, '0')}`; };
 const textoSerie = t => t < 0 ? segCent(-t / 1000) : reloj(t);
 let seriesAnim = null;
 function pintarSeries(){
@@ -827,7 +828,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '24';
+const VERSION = '25';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
