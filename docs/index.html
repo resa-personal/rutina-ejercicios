@@ -529,7 +529,7 @@ function htmlBotonEstir(s, k, a){
   const on = a && a.estir[k], f = a && a.corre && a.corre.k === k ? faseEstir(a.corre) : null;
   if (f && !f.fin) {
     const capa = c => `<span class="capa ${c}"><b>${f.num}</b><span>${f.texto}</span></span>`;
-    return `<button class="est corre${f.prep ? ' prep' : ''}" data-est="${k}" aria-label="Cancelar ${esc(nombreEstir(s))}">${capa('base')}${capa('llena')}</button>`;
+    return `<button class="est corre${f.prep ? ' prep' : ''}" data-est="${k}" aria-label="Saltar la cuenta de ${esc(nombreEstir(s))}">${capa('base')}${capa('llena')}</button>`;
   }
   return `<button class="est${on ? ' on' : ''}" data-est="${k}" aria-pressed="${!!on}"><i></i>${esc(nombreEstir(s))}</button>`;
 }
@@ -704,14 +704,24 @@ function pintarEstir(){
   if (document.visibilityState === 'visible') { pantallaEncendida(true); estirAnim = requestAnimationFrame(pintarEstir); }
 }
 function arrancarEstir(){ if (estirAnim) cancelAnimationFrame(estirAnim); pintarEstir(); }
+// Preparación → cuenta; cuenta del lado 1 → preparación del lado 2; última cuenta → hecho.
+function saltarFase(a){
+  const c = a.corre, { dur, lados } = estirDe(c.k), ciclo = PREPARACION + dur;
+  const t = Math.max(0, (Date.now() - c.t0) / 1000), lado = Math.floor(t / ciclo);
+  const nuevo = t - lado * ciclo < PREPARACION ? lado * ciclo + PREPARACION : (lado + 1) * ciclo;
+  if (nuevo >= ciclo * lados) { a.estir[c.k] = true; delete a.corre; }
+  else c.t0 = Date.now() - nuevo * 1000;
+}
 async function tocarEstir(k){
   const a = await prepararSesion(); if (!a) return;
   const antes = a.corre && a.corre.k;
-  delete a.corre; estirFase = null;
-  if (antes !== k) {
+  estirFase = null;
+  if (antes === k) saltarFase(a);                 // corriendo: el toque salta al final de esa cuenta
+  else {
+    delete a.corre;
     if (a.estir[k]) a.estir[k] = false;           // ya hecho: tocar lo desmarca
     else { a.corre = { k, t0: Date.now() }; delete a.descanso; }   // empieza: se apaga el descanso
-  }                                               // si era el que corría, se cancela
+  }
   guardar(); vibrar();
   if (antes && antes !== k) repintarEstir(antes);
   repintarEstir(k); pintarProgreso(); arrancarEstir();
@@ -843,7 +853,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '22';
+const VERSION = '23';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
