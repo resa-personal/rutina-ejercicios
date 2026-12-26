@@ -528,6 +528,7 @@ function renderHoy(){
   pintarProgreso(); arrancarSeries(); arrancarEstir();
 }
 function pintarProgreso(){
+  pantallaEncendida();
   if (vista !== 'hoy') { $('#acciones').classList.remove('ver'); return; }
   $('#ceja').innerHTML = htmlCeja();
   $('#acciones').classList.toggle('ver', tieneProgreso(S.actual) && S.actual.dia === diaVista);
@@ -643,14 +644,23 @@ function faseEstir(c){
   };
 }
 let estirAnim = null, estirFase = null, despierto = null;
-async function pantallaEncendida(si){
+// La pantalla se queda encendida mientras haya una sesión en curso y el sitio esté a la vista.
+let pidiendo = false;
+const quiereDespierto = () => tieneProgreso(S.actual) && document.visibilityState === 'visible';
+async function pantallaEncendida(){
   try {
-    if (si && !despierto && navigator.wakeLock) {
-      despierto = await navigator.wakeLock.request('screen');
-      despierto.addEventListener('release', () => despierto = null);
-    } else if (!si && despierto) { const d = despierto; despierto = null; await d.release(); }
-  } catch (e) { /* el navegador puede negarlo; el conteo sigue igual */ }
+    if (quiereDespierto() && !despierto && !pidiendo && navigator.wakeLock) {
+      pidiendo = true;
+      const w = await navigator.wakeLock.request('screen');
+      pidiendo = false;
+      if (!quiereDespierto()) return await w.release();
+      despierto = w;
+      w.addEventListener('release', () => { if (despierto === w) despierto = null; });
+    } else if (!quiereDespierto() && despierto) { const d = despierto; despierto = null; await d.release(); }
+  } catch (e) { pidiendo = false; /* el navegador puede negarlo; se reintenta en el siguiente toque */ }
 }
+document.addEventListener('visibilitychange', () => R && pantallaEncendida());
+document.addEventListener('click', () => R && setTimeout(pantallaEncendida, 0));
 function repintarEstir(k){
   const btn = document.querySelector(`[data-est="${k}"]`); if (!btn) return;
   const d = dia(diaVista), a = actualDe(diaVista);
@@ -660,13 +670,13 @@ function repintarEstir(k){
 function pintarEstir(){
   estirAnim = null;
   const c = S.actual && S.actual.corre;
-  if (!c) return pantallaEncendida(false);
+  if (!c) return;
   const f = faseEstir(c);
   if (f.fin) {
     S.actual.estir[c.k] = true; delete S.actual.corre; estirFase = null;
     guardar(); if (navigator.vibrate) navigator.vibrate([90, 70, 90]);
     if (vista === 'hoy' && S.actual.dia === diaVista) { repintarEstir(c.k); pintarProgreso(); }
-    return pantallaEncendida(false);
+    return;
   }
   if (estirFase !== null && f.id !== estirFase && navigator.vibrate) navigator.vibrate(90);
   const cambioFase = f.id !== estirFase; estirFase = f.id;
@@ -676,7 +686,7 @@ function pintarEstir(){
     for (const b of btn.querySelectorAll('b')) if (b.textContent !== f.num) b.textContent = f.num;
     btn.querySelector('.llena').style.clipPath = `inset(0 ${(100 - f.avance * 100).toFixed(2)}% 0 0)`;
   }
-  if (document.visibilityState === 'visible') { pantallaEncendida(true); estirAnim = requestAnimationFrame(pintarEstir); }
+  if (document.visibilityState === 'visible') estirAnim = requestAnimationFrame(pintarEstir);
 }
 function arrancarEstir(){ if (estirAnim) cancelAnimationFrame(estirAnim); pintarEstir(); }
 // Preparación → cuenta; cuenta del lado 1 → preparación del lado 2; última cuenta → hecho.
@@ -828,7 +838,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '26';
+const VERSION = '27';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
