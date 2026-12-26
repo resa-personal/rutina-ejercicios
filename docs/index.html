@@ -144,7 +144,7 @@ h1,h2,h3,h4,p{margin:0}
 .serie.on{background:var(--ink);color:var(--bg)}
 /* Números proporcionales para que "1 min" se vea centrado; de ancho fijo solo mientras corre el cronómetro (no salta). */
 .serie .v{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:proportional-nums}
-.serie.corre .v{font-variant-numeric:tabular-nums}
+.serie.corre .v{font-variant-numeric:tabular-nums;font-size:min(32px,8.4vw);letter-spacing:-.04em}
 /* "por lado" va dentro del botón, debajo del número */
 .serie .pl{font-size:10px;font-weight:450;letter-spacing:0;color:var(--soft)}
 .serie.on .pl{color:inherit;opacity:.65}
@@ -828,7 +828,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '25';
+const VERSION = '26';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
