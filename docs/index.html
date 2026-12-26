@@ -87,17 +87,6 @@ h1,h2,h3,h4,p{margin:0}
 .ceja .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
 .hero h1{margin-top:8px;font-size:clamp(26px,7.6vw,32px);line-height:1.04;font-weight:450;letter-spacing:-.03em}
 .hero .ultima{margin-top:auto;padding-top:12px;font-size:13px;color:var(--soft)}
-.dial{flex:none;width:118px;align-self:center}
-.dial svg{display:block;width:100%;height:auto}
-.d-fondo{fill:var(--inner)}
-.d-arco{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
-.d-mano{stroke:var(--red);stroke-width:1.2;stroke-linecap:round}
-.d-centro{fill:var(--ink)}
-.d-t{font-family:var(--font);font-size:9.5px;font-weight:500;fill:var(--ink);letter-spacing:-.02em}
-/* Halo: copia del texto detrás, con borde del color de fondo, para que la aguja no tape las letras.
-   (paint-order no sirve: Safari en iPhone pinta el borde encima y carcome las letras.) */
-.d-t.h,.d-t.s.h{fill:var(--inner);stroke:var(--inner);stroke-width:4px;stroke-linejoin:round}
-.d-t.s{fill:var(--soft);font-weight:450}
 
 /* ---------- selector de días ---------- */
 .dias{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}
@@ -443,20 +432,6 @@ function progreso(id){
   return { hechas, total };
 }
 
-/* ---------- dial (widget redondo con aguja roja) ---------- */
-function dial(h, t, etiqueta){
-  const f = t ? Math.min(h / t, 1) : 0, ang = f * 2 * Math.PI, r = 46;
-  const x = 50 + r * Math.sin(ang), y = 50 - r * Math.cos(ang);
-  let arco = '';
-  if (f >= 1) arco = `<circle cx="50" cy="50" r="${r}" class="d-arco"/>`;
-  else if (f > 0) arco = `<path d="M50 4 A${r} ${r} 0 ${f > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}" class="d-arco"/>`;
-  return `<svg viewBox="0 0 100 100" role="img" aria-label="${h} de ${t} ${etiqueta}">
-    <circle cx="50" cy="50" r="50" class="d-fondo"/>${arco}
-    <line x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" class="d-mano"/><circle cx="50" cy="50" r="2.2" class="d-centro"/>
-    <g aria-hidden="true"><text x="14" y="53.5" class="d-t h">${h}/${t}</text><text x="86" y="53.5" text-anchor="end" class="d-t s h">${etiqueta}</text></g>
-    <text x="14" y="53.5" class="d-t">${h}/${t}</text><text x="86" y="53.5" text-anchor="end" class="d-t s">${etiqueta}</text></svg>`;
-}
-
 /* ---------- columna lateral (widgets) ---------- */
 function htmlCeja(){
   const d = dia(diaVista), a = actualDe(diaVista);
@@ -489,7 +464,6 @@ function renderLadoHistorial(){
         <h1>${n} ${n === 1 ? 'sesión' : 'sesiones'}</h1>
         <p class="ultima">${enSemana} de 4 esta semana</p>
       </div>
-      <div class="dial">${dial(Math.min(enSemana, 4), 4, 'semana')}</div>
     </section>
     ${htmlSinc()}`;
 }
@@ -853,7 +827,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '23';
+const VERSION = '24';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
