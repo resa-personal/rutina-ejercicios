@@ -27,16 +27,16 @@ try { const t = localStorage.getItem('resa-rutina-tema'); if (t === 'claro' || t
    Columna de "widgets" a la derecha en escritorio. Ámbar solo para ejercicios con "cuidado". */
 :root{
   --bg:#EEEEEE; --card:#FAFAF9; --inner:#EEEEEE; --ink:#080808; --soft:#646464; --faint:#A0A0A0; --line:#E4E4E2;
-  --red:#E5372B; --amber:#E0A100;
+  --red:#E5372B; --amber:#E0A100; --green:#12813A;
   --font:"Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif;
   --r:22px; --ri:15px;
   color-scheme: light;
 }
 /* Modo noche: sigue al teléfono hasta que René elige uno con el botón (data-tema en <html>, guardado en localStorage). */
 @media (prefers-color-scheme: dark){
-  :root:not([data-tema="claro"]){ --bg:#0B0B0B; --card:#171717; --inner:#252525; --ink:#F2F2F2; --soft:#9C9C9C; --faint:#5E5E5E; --line:#262626; --red:#FF5A4E; --amber:#F2B53A; color-scheme: dark; }
+  :root:not([data-tema="claro"]){ --bg:#0B0B0B; --card:#171717; --inner:#252525; --ink:#F2F2F2; --soft:#9C9C9C; --faint:#5E5E5E; --line:#262626; --red:#FF5A4E; --amber:#F2B53A; --green:#3DDC84; color-scheme: dark; }
 }
-:root[data-tema="oscuro"]{ --bg:#0B0B0B; --card:#171717; --inner:#252525; --ink:#F2F2F2; --soft:#9C9C9C; --faint:#5E5E5E; --line:#262626; --red:#FF5A4E; --amber:#F2B53A; color-scheme: dark; }
+:root[data-tema="oscuro"]{ --bg:#0B0B0B; --card:#171717; --inner:#252525; --ink:#F2F2F2; --soft:#9C9C9C; --faint:#5E5E5E; --line:#262626; --red:#FF5A4E; --amber:#F2B53A; --green:#3DDC84; color-scheme: dark; }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.35;font-weight:450;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;letter-spacing:-.005em}
@@ -157,7 +157,9 @@ h1,h2,h3,h4,p{margin:0}
 /* "por lado" va dentro del botón, debajo del número */
 .serie .pl{font-size:10px;font-weight:450;letter-spacing:0;color:var(--soft)}
 .serie.on .pl{color:inherit;opacity:.65}
-/* Serie con tiempo en marcha: negra, sin ✓, con el cronómetro adentro */
+/* Serie con tiempo en marcha: color del fondo de la página, sin ✓, con el cronómetro adentro (en verde los 5 s previos) */
+.serie.corre{background:var(--bg);color:var(--ink)}
+.serie.prep .v{color:var(--green)}
 .serie.corre .v::before{display:none}
 .serie.on .v::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4L14 4' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 
@@ -178,7 +180,8 @@ h1,h2,h3,h4,p{margin:0}
 .est .capa b{font-size:48px;line-height:54px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .est .capa span{font-size:14px;text-align:right}
 .est .llena{background:var(--ink);color:var(--bg);clip-path:inset(0 100% 0 0)}
-.est.prep .base{color:var(--soft)}
+.est.corre{background:var(--bg);color:var(--ink)}
+.est.prep .base{color:var(--green)}
 .est i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--faint)}
 .est.on{background:var(--ink);color:var(--bg)}
 .est.on i{border-color:var(--bg);background:var(--bg);box-shadow:inset 0 0 0 4px var(--ink)}
@@ -505,8 +508,8 @@ function htmlEj(e, a){
   const boton = i => {
     const s = vals[i % n], t = enMarcha(e, i, a), lado = Math.floor(i / n) + 1;
     const pie = lados === 2 ? `lado ${lado}` : e.por_lado ? 'por lado' : '';
-    return `<button class="serie${h[i] ? ' on' : ''}${t !== null ? ' corre' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i % n + 1}: ${esc(s)}${pie ? ' ' + pie : ''}">`
-      + `<span class="v">${t !== null ? reloj(t) : esc(s)}</span>${pie ? `<small class="pl">${pie}</small>` : ''}</button>`;
+    return `<button class="serie${h[i] ? ' on' : ''}${t !== null ? ' corre' : ''}${t !== null && t < 0 ? ' prep' : ''}${s.length > 3 ? ' largo' : ''}" data-ej="${e.id}" data-i="${i}" aria-pressed="${!!h[i]}" aria-label="Serie ${i % n + 1}: ${esc(s)}${pie ? ' ' + pie : ''}">`
+      + `<span class="v">${t !== null ? textoSerie(t) : esc(s)}</span>${pie ? `<small class="pl">${pie}</small>` : ''}</button>`;
   };
   const series = Array.from({ length: lados }, (_, l) =>
     `<div class="series">${Array.from({ length: n }, (_, k) => boton(l * n + k)).join('')}</div>`).join('');
@@ -578,14 +581,17 @@ async function tocarSerie(id, i){
   h[i] = !h[i];
   const ahora = Date.now(), dur = duracion(valorSerie(buscarEj(id).e, i));
   const t = a.tiempos || (a.tiempos = {}), ti = t[id] || (t[id] = []);
-  if (dur && h[i]) ti[i] = ahora; else delete ti[i];
+  // La cuenta empieza después de los 5 s para ponerse en posición (se guarda la hora en que arranca).
+  const arranque = ahora + PREPARACION * 1000;
+  if (dur && h[i]) ti[i] = arranque; else delete ti[i];
   // Cada toque reinicia el descanso; en una serie con tiempo, el descanso empieza cuando termina el tiempo.
-  a.descanso = dur && h[i] ? ahora + dur : ahora;
+  a.descanso = dur && h[i] ? arranque + dur : ahora;
   guardar(); vibrar(); repintarEj(id); pintarProgreso(); arrancarSeries();
 }
 
 /* ---------- series con tiempo (p. ej. plancha "1 min") ----------
-   Al tocarla se pone negra y cuenta adentro de 0:00 hasta su duración; al llegar vibra y queda con ✓.
+   Al tocarla hay 5 s de preparación (en verde) y luego cuenta adentro de 0:00 hasta su duración; al llegar
+   vibra y queda con ✓.
    Tocarla mientras corre la desmarca. Se calcula con la hora guardada en la sesión en curso. */
 function duracion(txt){
   const m = /^(\d+(?:[.,]\d+)?)\s*(min|s|seg)\b/i.exec(String(txt).trim());
@@ -593,14 +599,15 @@ function duracion(txt){
   const v = parseFloat(m[1].replace(',', '.'));
   return Math.round((m[2].toLowerCase() === 'min' ? v * 60 : v) * 1000);
 }
-// Milisegundos transcurridos si esa serie con tiempo está corriendo; si no, null.
+// Milisegundos transcurridos si esa serie con tiempo está corriendo (negativos en la preparación); si no, null.
 function enMarcha(e, i, a){
   const dur = duracion(valorSerie(e, i)), ini = a && a.hechos[e.id] && a.hechos[e.id][i] && a.tiempos && a.tiempos[e.id] && a.tiempos[e.id][i];
   if (!dur || !ini) return null;
   const t = Date.now() - ini;
-  return t >= 0 && t < dur ? t : null;
+  return t >= -PREPARACION * 1000 && t < dur ? t : null;
 }
 const reloj = ms => { const seg = Math.floor(ms / 1000); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
+const textoSerie = t => t < 0 ? segCent(-t / 1000) : reloj(t);
 let seriesAnim = null;
 function pintarSeries(){
   seriesAnim = null;
@@ -608,7 +615,8 @@ function pintarSeries(){
   for (const b of document.querySelectorAll('.serie.corre')) {
     const r = buscarEj(b.dataset.ej), t = r && enMarcha(r.e, +b.dataset.i, actualDe(diaVista));
     if (t === null || !r) { if (navigator.vibrate) navigator.vibrate([90, 70, 90]); repintarEj(b.dataset.ej); continue; }
-    const txt = reloj(t), v = b.querySelector('.v');
+    if (b.classList.contains('prep') && t >= 0) { b.classList.remove('prep'); if (navigator.vibrate) navigator.vibrate(90); }
+    const txt = textoSerie(t), v = b.querySelector('.v');
     if (v.textContent !== txt) v.textContent = txt;
     alguna = true;
   }
@@ -835,7 +843,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '18';
+const VERSION = '19';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
