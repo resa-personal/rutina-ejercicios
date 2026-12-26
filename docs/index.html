@@ -111,17 +111,18 @@ h1,h2,h3,h4,p{margin:0}
 /* En celular va pegada al borde de abajo (con el espacio de la barra de inicio del iPhone). */
 .acciones{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.10);transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .acciones.ver{transform:none}
-.acciones .pill{height:52px;font-size:15px;padding:0 14px}
+.acciones .pill{height:64px;font-size:15px;padding:0 12px}
 .acciones .negro{flex:1;min-width:0;font-weight:500}
-/* Cronómetro de descanso: se reinicia con cada toque a una serie; rojo los primeros 30 s. */
-.crono{flex:none;width:78px;height:52px;border-radius:var(--ri);background:var(--inner);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--soft)}
-.crono small{font-size:9px;line-height:1;letter-spacing:.02em;color:var(--soft)}
-.crono b{font-size:19px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* Cronómetro de descanso: se reinicia con cada toque a una serie; regresivo en rojo desde 30:00 y luego progresivo en gris. */
+.crono{flex:none;width:148px;height:64px;border-radius:var(--ri);background:var(--inner);display:flex;align-items:center;justify-content:center;color:var(--soft)}
+.crono b{font-size:48px;line-height:1;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .crono.rojo{color:var(--red)}
 @media (min-width:920px){
   .acciones{position:static;box-shadow:none;transform:none;display:none;max-width:none;margin:0;padding:4px;border-radius:var(--r)}
-  .acciones.ver{display:flex}
-  .acciones .pill{font-size:14px;padding:0 12px}
+  .acciones.ver{display:flex;flex-wrap:wrap}
+  .acciones .crono{order:-1;width:100%;height:72px}
+  .acciones .pill{height:52px;font-size:14px;padding:0 12px}
+  .acciones [data-accion="descartar"]{flex:none}
 }
 
 /* ---------- títulos de sección ---------- */
@@ -301,8 +302,8 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-ba
     <div id="lado"></div>
     <div class="card acciones" id="acciones">
       <button class="pill" data-accion="descartar">Descartar</button>
-      <button class="pill negro" data-accion="terminar">Terminar sesión</button>
-      <div class="crono" id="crono" role="timer" aria-label="Descanso entre series"><small id="crono-t">Descanso</small><b id="crono-n">00:00</b></div>
+      <button class="pill negro" data-accion="terminar" aria-label="Terminar sesión">Terminar</button>
+      <div class="crono" id="crono" role="timer" aria-label="Descanso entre series"><b id="crono-n">30:00</b></div>
     </div>
   </aside>
   <main class="principal" id="principal"><div class="card cargando">Cargando…</div></main>
@@ -626,21 +627,22 @@ function arrancarSeries(){ if (seriesAnim) cancelAnimationFrame(seriesAnim); pin
 document.addEventListener('visibilitychange', () => { if (R && document.visibilityState === 'visible' && vista === 'hoy') renderHoy(); });
 
 /* ---------- cronómetro de descanso ----------
-   Cuenta desde el último toque a una serie, en segundos:centésimas (00:00 a 99:99, ahí se detiene).
-   Los primeros 30 s va en rojo y después en gris. Se calcula con la hora guardada en la sesión en
-   curso, así sigue bien aunque el teléfono bloquee la pantalla o el sitio se recargue. */
-const DESCANSO_ROJO = 30, DESCANSO_MAX = 99.99;
+   Cuenta desde el último toque a una serie, en segundos:centésimas. Primero regresivo en rojo desde
+   30:00 hasta 00:00 y luego progresivo en gris (hasta 99:99, ahí se detiene). Se calcula con la hora
+   guardada en la sesión en curso, así sigue bien aunque el teléfono bloquee la pantalla o se recargue. */
+const DESCANSO = 30, DESCANSO_MAX = 99.99;
 let cronoAnim = null;
 function pintarCrono(){
   cronoAnim = null;
   const el = $('#crono'), t = S.actual && S.actual.descanso;
-  const seg = t ? Math.min(Math.max(0, (Date.now() - t) / 1000), DESCANSO_MAX) : 0;
-  const ent = Math.floor(seg), cen = Math.floor((seg - ent) * 100 + 1e-6);
-  $('#crono-n').textContent = String(ent).padStart(2, '0') + ':' + String(cen).padStart(2, '0');
-  // Gris mientras espera (p. ej. durante una plancha); rojo los primeros 30 s desde que empieza a correr.
-  el.classList.toggle('rojo', !!t && Date.now() >= t && seg < DESCANSO_ROJO);
+  // Mientras espera (sin series o durante una plancha) muestra 30:00 en gris.
+  const seg = t ? Math.max(0, (Date.now() - t) / 1000) : 0;
+  const regresivo = seg < DESCANSO;
+  const cs = regresivo ? Math.ceil((DESCANSO - seg) * 100) : Math.floor(Math.min(seg - DESCANSO, DESCANSO_MAX) * 100 + 1e-6);
+  $('#crono-n').textContent = String(Math.floor(cs / 100)).padStart(2, '0') + ':' + String(cs % 100).padStart(2, '0');
+  el.classList.toggle('rojo', !!t && Date.now() >= t && regresivo);
   const visible = $('#acciones').classList.contains('ver') && document.visibilityState === 'visible';
-  if (t && seg < DESCANSO_MAX && visible) cronoAnim = requestAnimationFrame(pintarCrono);
+  if (t && seg < DESCANSO + DESCANSO_MAX && visible) cronoAnim = requestAnimationFrame(pintarCrono);
 }
 function arrancarCrono(){ if (cronoAnim) cancelAnimationFrame(cronoAnim); pintarCrono(); }
 document.addEventListener('visibilitychange', arrancarCrono);
@@ -843,7 +845,7 @@ function renderHistorial(){
    después de editar un peso, terminar o borrar una sesión. Si hay cambios en los dos lados se
    juntan: sesiones por id (las borradas no reviven), cada peso gana por fecha más reciente. */
 // Versión del sitio: se muestra en la tarjeta de Sincronización para saber qué versión corre en cada dispositivo. Subirla junto con la caché de sw.js.
-const VERSION = '19';
+const VERSION = '20';
 const REPO = 'resa-personal/rutina-datos', ARCHIVO = 'registro.json';
 const API = 'https://api.github.com/repos/' + REPO;
 const CLAVE_LLAVE = 'resa-rutina-llave', CLAVE_SINC = 'resa-rutina-sinc';
